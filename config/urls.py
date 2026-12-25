@@ -47,7 +47,10 @@ urlpatterns = [
     "catalog/idols/",
     include("catalog.idol_urls"),
     ),
-    
+    path(
+    "catalog/groups/",
+    include("catalog.group_urls"),
+    ),
     ]
 
 

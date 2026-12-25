@@ -221,17 +221,59 @@ STATICFILES_DIRS = [
 ]
 
 STORAGES = {
+
     "default": {
         "BACKEND": (
             "django.core.files.storage.FileSystemStorage"
         ),
     },
+
     "staticfiles": {
         "BACKEND": (
             "whitenoise.storage.CompressedStaticFilesStorage"
         ),
     },
 }
+
+
+if os.getenv("USE_CLOUD_STORAGE") == "1":
+
+    STORAGES["default"] = {
+
+        "BACKEND": "storages.backends.s3.S3Storage",
+
+        "OPTIONS": {
+
+            "access_key": os.environ["S3_ACCESS_KEY"],
+
+            "secret_key": os.environ["S3_SECRET_KEY"],
+
+            "bucket_name": os.getenv(
+                "S3_BUCKET_NAME",
+                "asas-media"
+            ),
+
+            "endpoint_url": os.environ[
+                "S3_ENDPOINT_URL"
+            ],
+
+            "region_name": os.environ[
+                "S3_REGION"
+            ],
+
+            "addressing_style": "path",
+
+            "signature_version": "s3v4",
+
+            "default_acl": None,
+
+            "querystring_auth": True,
+
+            "querystring_expire": 3600,
+
+            "file_overwrite": False,
+        },
+    }
 
 
 # MEDIA FILES

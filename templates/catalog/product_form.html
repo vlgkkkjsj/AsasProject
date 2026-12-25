@@ -106,6 +106,12 @@
                     {% endif %}
 
                 </div>
+    
+                <a href="{% url 'artist_groups:list' %}">
+                
+                    Grupos musicais
+                
+                </a>
 
                 <!-- CAMPO DO FORMULARIO -->
 
@@ -120,6 +126,17 @@
                         Crie uma categoria caso ela ainda não exista.
 
                     </small>
+                    
+                {% elif field.name == 'group' and not form.instance.pk %}
+
+                    <a href="{% url 'artist_groups:create' %}?origin=product"
+                       class="catalog-inline-create">
+
+                        <i data-lucide="plus"></i>
+
+                        Novo grupo
+
+                    </a>                
 
                 {% elif field.name == 'idol' and perms.catalog.add_idol %}
 

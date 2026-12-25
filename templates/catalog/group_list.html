@@ -1,0 +1,256 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}
+Grupos musicais | AsasProject
+{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/categories.css' %}">
+<link rel="stylesheet" href="{% static 'css/catalog.css' %}">
+
+<div class="category-container">
+
+    <div class="category-heading">
+
+        <div>
+
+            <h1>Grupos musicais</h1>
+
+            <p>
+                Gerencie os grupos associados ao catálogo.
+            </p>
+
+        </div>
+
+        <div class="category-heading-actions">
+
+            <a href="{% url 'catalog:product_list' %}"
+               class="btn btn-light">
+
+                <i data-lucide="arrow-left"></i>
+                Produtos
+
+            </a>
+
+            <a href="{% url 'artist_groups:create' %}"
+               class="btn btn-primary">
+
+                <i data-lucide="plus"></i>
+                Novo grupo
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="category-stats">
+
+        <article class="category-stat">
+
+            <i data-lucide="music"></i>
+
+            <span>Total de grupos</span>
+
+            <strong>{{ total_groups }}</strong>
+
+        </article>
+
+        <article class="category-stat">
+
+            <i data-lucide="circle-check"></i>
+
+            <span>Grupos ativos</span>
+
+            <strong>{{ active_groups }}</strong>
+
+        </article>
+
+    </div>
+
+    <section class="category-card">
+
+        <form method="get" class="category-filters">
+
+            <div class="category-search">
+
+                <i data-lucide="search"></i>
+
+                <input type="search"
+                       name="search"
+                       value="{{ search }}"
+                       aria-label="Pesquisar grupos"
+                       placeholder="Pesquisar grupo ou fandom...">
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary">
+
+                Pesquisar
+
+            </button>
+
+            {% if search %}
+
+                <a href="{% url 'artist_groups:list' %}"
+                   class="btn btn-light">
+
+                    Limpar
+
+                </a>
+
+            {% endif %}
+
+        </form>
+
+    </section>
+
+    <section class="products-grid">
+
+        {% for group in groups %}
+
+            <article class="product-card">
+
+                <div class="product-image">
+
+                    {% if group.image %}
+
+                        <img src="{{ group.image.url }}"
+                             alt="{{ group.name }}"
+                             loading="lazy">
+
+                    {% else %}
+
+                        <i data-lucide="music"></i>
+
+                    {% endif %}
+
+                    <span class="product-status
+                        {% if group.is_active %}active{% endif %}">
+
+                        {% if group.is_active %}
+                            Ativo
+                        {% else %}
+                            Inativo
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+                <div class="product-body">
+
+                    <h3>{{ group.name }}</h3>
+
+                    {% if group.fandom %}
+
+                        <span class="product-tag">
+
+                            {{ group.fandom }}
+
+                        </span>
+
+                    {% endif %}
+
+                    <p class="product-sku">
+
+                        {{ group.agency|default:"Agência não informada" }}
+
+                    </p>
+
+                    <div class="product-pricing">
+
+                        <div>
+
+                            <small>Idols</small>
+
+                            <strong>{{ group.total_idols }}</strong>
+
+                        </div>
+
+                        <div>
+
+                            <small>Produtos</small>
+
+                            <strong>{{ group.total_products }}</strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="product-actions">
+
+                        <a href="{% url 'artist_groups:update' group.pk %}"
+                           class="btn btn-light">
+
+                            <i data-lucide="pencil"></i>
+                            Editar
+
+                        </a>
+
+                        <form method="post"
+                              action="{% url 'artist_groups:toggle' group.pk %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                {% if group.is_active %}
+
+                                    <i data-lucide="eye-off"></i>
+                                    Desativar
+
+                                {% else %}
+
+                                    <i data-lucide="eye"></i>
+                                    Ativar
+
+                                {% endif %}
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <article class="card catalog-empty">
+
+                <div class="empty-state">
+
+                    <i data-lucide="music"></i>
+
+                    <h3>Nenhum grupo encontrado</h3>
+
+                    <p>
+                        Cadastre um grupo musical
+                        ou altere a pesquisa.
+                    </p>
+
+                    <a href="{% url 'artist_groups:create' %}"
+                       class="btn btn-primary">
+
+                        Cadastrar grupo
+
+                    </a>
+
+                </div>
+
+            </article>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+{% endblock %}

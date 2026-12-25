@@ -71,8 +71,8 @@ class IdolForm(forms.ModelForm):
 
             self.fields["group"].queryset = (
                 ArtistGroup.objects.filter(
-                    forms.models.Q(is_active=True)
-                    | forms.models.Q(pk=self.instance.group_id)
+                        Q(is_active=True)
+                        | Q(pk=self.instance.group_id)
                 ).order_by("name")
             )
 

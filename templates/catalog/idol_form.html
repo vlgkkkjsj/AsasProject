@@ -76,11 +76,22 @@
 
                 {{ field }}
 
-                {% if field.name == 'group' %}
+                {% if field.name == 'group' and not form.instance.pk %}             
 
-                    <small class="form-help">
-                        Grupo musical ao qual o idol pertence.
-                    </small>
+                    {% if request.user.is_superuser or request.user.role == "owner" or request.user.role == "manager" %}                
+
+                        <a href="{% url 'artist_groups:create' %}?origin=idol"
+                           class="catalog-inline-create">               
+
+                            <i data-lucide="plus"></i>              
+
+                            Novo grupo musical              
+
+                        </a>                
+
+                    {% endif %}             
+
+                {% endif %}
 
                 {% elif field.name == 'real_name' %}
 

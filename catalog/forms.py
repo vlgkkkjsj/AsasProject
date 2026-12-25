@@ -1,7 +1,9 @@
 from django import forms
 
 from .models import Product
+from django.db.models import Q
 
+from .models import Product, ArtistGroup
 
 class ProductForm(forms.ModelForm):
 
@@ -124,6 +126,19 @@ class ProductForm(forms.ModelForm):
 
         self.fields["collection"].empty_label = (
             "Selecione uma coleção"
+        )
+        group_filter = Q(is_active=True)
+        
+        if self.instance.pk and self.instance.group_id:
+        
+            group_filter |= Q(
+                pk=self.instance.group_id
+            )
+        
+        self.fields["group"].queryset = (
+            ArtistGroup.objects.filter(
+                group_filter
+            ).order_by("name")
         )
 
         for field in self.fields.values():

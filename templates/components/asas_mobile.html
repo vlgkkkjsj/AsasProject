@@ -84,9 +84,21 @@
                 Asas AI Manager
             </a>
 
-            <a href="{% url 'catalog:product_list' %}">
-                Catálogo
+        {% if perms.catalog.view_category %}
+                
+            <a href="{% url 'categories:list' %}">
+                Categorias
             </a>
+        
+        {% endif %}
+        
+        {% if perms.catalog.view_idol %}
+        
+            <a href="{% url 'idols:list' %}">
+                Idols
+            </a>
+        
+        {% endif %}
 
             <a href="{% url 'production:dashboard' %}">
                 Produção
@@ -99,6 +111,8 @@
             <a href="{% url 'core:guide' %}">
                 Primeiros passos
             </a>
+    
+    
 
         {% endif %}
 
