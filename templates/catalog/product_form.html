@@ -6,8 +6,10 @@
 {% endblock %}
 
 {% block extra_css %}
+
 <link rel="stylesheet"
       href="{% static 'css/catalog.css' %}">
+
 {% endblock %}
 
 {% block content %}
@@ -19,7 +21,17 @@
         <h2>{{ page_title }}</h2>
 
         <p>
-            Preencha as informações comerciais do produto.
+
+            {% if form.instance.pk %}
+
+                Atualize as informações comerciais do produto.
+
+            {% else %}
+
+                Cadastre um novo produto da Asas de Papel.
+
+            {% endif %}
+
         </p>
 
     </div>
@@ -39,6 +51,8 @@
       class="card product-form">
 
     {% csrf_token %}
+
+    <!-- RESUMO DOS ERROS -->
 
     {% if form.errors %}
 
@@ -74,14 +88,23 @@
 
     {% endif %}
 
+    <!-- CAMPOS DO FORMULARIO -->
+
     <div class="form-grid">
 
         {% for field in form %}
 
             <div class="form-group
-                {% if field.name == 'description' or field.name == 'image' %}
+
+                {% if field.name == 'description' or field.name == 'image' or field.name == 'production_type' %}
                     full-width
+                {% endif %}
+
+                {% if field.name == 'cost_price' or field.name == 'sale_price' %}
+                    catalog-price-field
                 {% endif %}">
+
+                <!-- CABECALHO DO CAMPO -->
 
                 <div class="catalog-field-heading">
 
@@ -97,7 +120,11 @@
 
                     </label>
 
+                    <!-- CADASTROS AUXILIARES -->
+
                     {% if not form.instance.pk %}
+
+                        <!-- CATEGORIAS -->
 
                         {% if field.name == 'category' and perms.catalog.add_category %}
 
@@ -109,6 +136,8 @@
 
                             </a>
 
+                        <!-- GRUPOS MUSICAIS -->
+
                         {% elif field.name == 'group' %}
 
                             <a href="{% url 'artist_groups:create' %}?origin=product"
@@ -118,6 +147,8 @@
                                 Novo grupo
 
                             </a>
+
+                        <!-- IDOLS -->
 
                         {% elif field.name == 'idol' and perms.catalog.add_idol %}
 
@@ -129,13 +160,29 @@
 
                             </a>
 
+                        <!-- COLECOES -->
+
+                        {% elif field.name == 'collection' %}
+
+                            <a href="{% url 'collections:create' %}?origin=product"
+                               class="catalog-inline-create">
+
+                                <i data-lucide="plus"></i>
+                                Nova coleção
+
+                            </a>
+
                         {% endif %}
 
                     {% endif %}
 
                 </div>
 
+                <!-- CAMPO -->
+
                 {{ field }}
+
+                <!-- TEXTO AUXILIAR -->
 
                 {% if field.help_text %}
 
@@ -146,6 +193,8 @@
                     </small>
 
                 {% endif %}
+
+                <!-- ERROS INDIVIDUAIS -->
 
                 {% for error in field.errors %}
 
@@ -163,6 +212,8 @@
 
     </div>
 
+    <!-- ACOES DO FORMULARIO -->
+
     <div class="form-actions">
 
         <a href="{% url 'catalog:product_list' %}"
@@ -176,7 +227,16 @@
                 class="btn btn-primary">
 
             <i data-lucide="save"></i>
-            Salvar produto
+
+            {% if form.instance.pk %}
+
+                Salvar alterações
+
+            {% else %}
+
+                Salvar produto
+
+            {% endif %}
 
         </button>
 
@@ -186,8 +246,14 @@
 
 {% endblock %}
 
+
 {% block extra_js %}
+
     {{ block.super }}
-    {% load static %}
-    <script src="{% static 'js/catalog.js' %}" defer></script>
+
+    <script
+        src="{% static 'js/catalog.js' %}"
+        defer
+    ></script>
+
 {% endblock %}

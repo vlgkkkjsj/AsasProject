@@ -1,0 +1,124 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}
+{{ title }} | AsasProject
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'css/catalog.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+
+    <div>
+        <h2>{{ title }}</h2>
+
+        <p>
+            Organize os produtos em coleções especiais.
+        </p>
+    </div>
+
+    <a href="{{ return_url }}"
+       class="btn btn-light">
+
+        <i data-lucide="arrow-left"></i>
+        Voltar
+
+    </a>
+
+</section>
+
+<form method="post"
+      enctype="multipart/form-data"
+      class="card product-form">
+
+    {% csrf_token %}
+
+    <input type="hidden"
+           name="origin"
+           value="{{ origin }}">
+
+    {% if form.non_field_errors %}
+
+        <div class="form-error">
+            {{ form.non_field_errors }}
+        </div>
+
+    {% endif %}
+
+    <div class="form-grid">
+
+        {% for field in form %}
+
+            <div class="form-group
+                {% if field.name == 'description' or field.name == 'image' or field.name == 'is_active' %}
+                    full-width
+                {% endif %}">
+
+                <label for="{{ field.id_for_label }}">
+
+                    {{ field.label }}
+
+                    {% if field.field.required %}
+                        <span class="required">*</span>
+                    {% endif %}
+
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+
+                    <small class="form-help">
+                        {{ field.help_text }}
+                    </small>
+
+                {% endif %}
+
+                {% for error in field.errors %}
+
+                    <span class="field-error">
+                        {{ error }}
+                    </span>
+
+                {% endfor %}
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="form-actions">
+
+        <a href="{{ return_url }}"
+           class="btn btn-light">
+
+            Cancelar
+
+        </a>
+
+        <button type="submit"
+                class="btn btn-primary">
+
+            <i data-lucide="save"></i>
+            Salvar coleção
+
+        </button>
+
+    </div>
+
+</form>
+
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+
+    <script src="{% static 'js/catalog.js' %}"
+            defer></script>
+{% endblock %}

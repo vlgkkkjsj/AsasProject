@@ -51,6 +51,11 @@ urlpatterns = [
     "catalog/groups/",
     include("catalog.group_urls"),
     ),
+    path(
+        "catalog/collections/",
+        include("catalog.collection_urls"),
+    ),
+
     ]
 
 

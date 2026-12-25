@@ -1,0 +1,268 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}
+Coleções | AsasProject
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/catalog.css' %}">
+
+<link rel="stylesheet"
+      href="{% static 'css/categories.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+
+    <div>
+
+        <h2>Coleções</h2>
+
+        <p>
+            Organize suas linhas de produtos e edições especiais.
+        </p>
+
+    </div>
+
+    <a href="{% url 'collections:create' %}"
+       class="btn btn-primary">
+
+        <i data-lucide="plus"></i>
+        Nova coleção
+
+    </a>
+
+</section>
+
+<section class="catalog-stats">
+
+    <article class="card">
+
+        <div class="stat-label">
+            Total de coleções
+        </div>
+
+        <div class="stat-value">
+            {{ total_collections }}
+        </div>
+
+    </article>
+
+    <article class="card">
+
+        <div class="stat-label">
+            Coleções ativas
+        </div>
+
+        <div class="stat-value">
+            {{ active_collections }}
+        </div>
+
+    </article>
+
+</section>
+
+<section class="card catalog-filters">
+
+    <form method="get"
+          class="filter-form">
+
+        <input type="search"
+               name="search"
+               class="form-input"
+               value="{{ search }}"
+               aria-label="Pesquisar coleções"
+               placeholder="Buscar coleção ou grupo...">
+
+        <button type="submit"
+                class="btn btn-primary">
+
+            <i data-lucide="search"></i>
+            Buscar
+
+        </button>
+
+        {% if search %}
+
+            <a href="{% url 'collections:list' %}"
+               class="btn btn-light">
+
+                Limpar
+
+            </a>
+
+        {% endif %}
+
+    </form>
+
+</section>
+
+<section class="products-grid">
+
+    {% for collection in collections %}
+
+        <article class="product-card">
+
+            <div class="product-image">
+
+                {% if collection.image %}
+
+                    <img src="{{ collection.image.url }}"
+                         alt="{{ collection.name }}"
+                         loading="lazy">
+
+                {% else %}
+
+                    <i data-lucide="images"></i>
+
+                {% endif %}
+
+                <span class="product-status
+                    {% if collection.is_active %}
+                        active
+                    {% endif %}">
+
+                    {% if collection.is_active %}
+                        Ativa
+                    {% else %}
+                        Inativa
+                    {% endif %}
+
+                </span>
+
+            </div>
+
+            <div class="product-body">
+
+                {% if collection.group %}
+
+                    <span class="product-category">
+                        {{ collection.group.name }}
+                    </span>
+
+                {% endif %}
+
+                <h3>{{ collection.name }}</h3>
+
+                <p class="product-sku">
+
+                    {% if collection.release_date %}
+
+                        Lançamento:
+                        {{ collection.release_date|date:"d/m/Y" }}
+
+                    {% else %}
+
+                        Sem data de lançamento
+
+                    {% endif %}
+
+                </p>
+
+                {% if collection.description %}
+
+                    <p class="collection-description">
+
+                        {{ collection.description|truncatechars:110 }}
+
+                    </p>
+
+                {% endif %}
+
+                <div class="product-pricing">
+
+                    <div>
+
+                        <small>Produtos associados</small>
+
+                        <strong>
+                            {{ collection.total_products }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="product-actions">
+
+                    <a href="{% url 'collections:update' collection.pk %}"
+                       class="btn btn-light">
+
+                        <i data-lucide="pencil"></i>
+                        Editar
+
+                    </a>
+
+                    <form method="post"
+                          action="{% url 'collections:toggle' collection.pk %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            {% if collection.is_active %}
+
+                                <i data-lucide="eye-off"></i>
+                                Desativar
+
+                            {% else %}
+
+                                <i data-lucide="eye"></i>
+                                Ativar
+
+                            {% endif %}
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    {% empty %}
+
+        <article class="card catalog-empty">
+
+            <div class="empty-state">
+
+                <i data-lucide="images"></i>
+
+                <h3>Nenhuma coleção encontrada</h3>
+
+                <p>
+                    Organize seus produtos criando uma coleção.
+                </p>
+
+                <a href="{% url 'collections:create' %}"
+                   class="btn btn-primary">
+
+                    <i data-lucide="plus"></i>
+                    Cadastrar coleção
+
+                </a>
+
+            </div>
+
+        </article>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+
+    <script src="{% static 'js/catalog.js' %}"
+            defer></script>
+{% endblock %}

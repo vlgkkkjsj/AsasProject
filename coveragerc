@@ -1,0 +1,29 @@
+[run]
+
+branch = True
+
+source =
+    accounts
+    catalog
+    inventory
+    production
+    commerce
+    finance
+    intelligence
+    core
+
+omit =
+    */migrations/*
+    */tests.py
+    */test_*.py
+    */__pycache__/*
+
+[report]
+
+show_missing = True
+precision = 2
+
+[html]
+
+directory = htmlcov
+title = AsasProject - Test Coverage

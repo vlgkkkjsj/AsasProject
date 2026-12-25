@@ -725,3 +725,34 @@
         transition: none !important;
     }
 }
+/* COLLECTIONS */
+
+.collection-description {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.product-actions form {
+    flex: 1;
+}
+
+.product-actions form .btn {
+    width: 100%;
+}
+
+@media (max-width: 700px) {
+
+    .products-grid .product-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .products-grid .product-actions .btn {
+        min-height: 44px;
+        justify-content: center;
+    }
+
+}

@@ -2,8 +2,7 @@ from django import forms
 from django.db.models import Q
 from django.core.files.uploadedfile import UploadedFile
 
-from .models import Product, ArtistGroup
-
+from .models import Product, ArtistGroup, Collection
 
 class ProductForm(forms.ModelForm):
 
@@ -116,15 +115,15 @@ class ProductForm(forms.ModelForm):
         if not self.instance.pk and not self.is_bound:
             self.initial["cost_price"] = None
             self.initial["sale_price"] = None
-        
+
             self.fields["cost_price"].widget.attrs["placeholder"] = (
                 "Ex.: 1,50"
             )
-        
+
             self.fields["sale_price"].widget.attrs["placeholder"] = (
                 "Ex.: 5,00"
             )
-        
+
         self.fields["name"].widget.attrs.update({
             "placeholder": "Ex.: Photocard personalizado",
         })
@@ -156,6 +155,19 @@ class ProductForm(forms.ModelForm):
         self.fields["group"].queryset = (
             ArtistGroup.objects.filter(
                 group_filter
+            ).order_by("name")
+        )
+        collection_filter = Q(is_active=True)
+
+        if self.instance.pk and self.instance.collection_id:
+        
+            collection_filter |= Q(
+                pk=self.instance.collection_id
+            )
+
+        self.fields["collection"].queryset = (
+            Collection.objects.filter(
+                collection_filter
             ).order_by("name")
         )
 

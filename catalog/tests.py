@@ -4,9 +4,12 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import translation
 
-from .models import ArtistGroup, Category, Product
-
-
+from .models import (
+    ArtistGroup,
+    Category,
+    Collection,
+    Product,
+)
 User = get_user_model()
 
 
@@ -185,4 +188,130 @@ class CatalogTests(TestCase):
                 name__iexact="BTS"
             ).count(),
             1
+        )
+class CollectionTests(TestCase):
+
+    def setUp(self):
+
+        self.user = get_user_model().objects.create_user(
+            username="collection_owner",
+            password="test-password",
+            role="owner",
+        )
+
+        self.client.force_login(self.user)
+
+        self.group = ArtistGroup.objects.create(
+            name="BTS",
+            is_active=True,
+        )
+
+        self.collection = Collection.objects.create(
+            name="Coleção especial",
+            group=self.group,
+            is_active=True,
+        )
+
+    def test_collection_list(self):
+
+        response = self.client.get(
+            reverse("collections:list"),
+            secure=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertContains(
+            response,
+            "Coleção especial",
+        )
+
+    def test_collection_form(self):
+
+        response = self.client.get(
+            reverse("collections:create"),
+            secure=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_create_collection(self):
+
+        response = self.client.post(
+            reverse("collections:create"),
+            {
+                "name": "Golden",
+                "group": self.group.pk,
+                "is_active": "on",
+            },
+            secure=True,
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        self.assertTrue(
+            Collection.objects.filter(
+                name="Golden"
+            ).exists()
+        )
+
+    def test_update_collection(self):
+
+        response = self.client.post(
+            reverse(
+                "collections:update",
+                args=[self.collection.pk],
+            ),
+            {
+                "name": "Edição limitada",
+                "group": self.group.pk,
+                "is_active": "on",
+            },
+            secure=True,
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        self.collection.refresh_from_db()
+
+        self.assertEqual(
+            self.collection.name,
+            "Edição limitada",
+        )
+
+    def test_toggle_collection(self):
+
+        response = self.client.post(
+            reverse(
+                "collections:toggle",
+                args=[self.collection.pk],
+            ),
+            secure=True,
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        self.collection.refresh_from_db()
+
+        self.assertFalse(
+            self.collection.is_active
+        )
+
+    def test_duplicate_collection(self):
+
+        response = self.client.post(
+            reverse("collections:create"),
+            {
+                "name": "COLEÇÃO ESPECIAL",
+                "group": self.group.pk,
+                "is_active": "on",
+            },
+            secure=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            Collection.objects.count(),
+            1,
         )

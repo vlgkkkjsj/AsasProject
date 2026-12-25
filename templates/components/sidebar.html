@@ -98,7 +98,20 @@
                         
                 </a>
             
-            {% endif %}            
+            {% endif %} 
+
+            {% if request.user.is_superuser or request.user.role == "owner" or request.user.role == "manager" %}
+                        
+                <a href="{% url 'collections:list' %}"
+                   class="nav-link {% if request.resolver_match.namespace == 'collections' %}active{% endif %}">
+                        
+                    <i data-lucide="images"></i>
+                        
+                    <span>Coleções</span>
+                        
+                </a>
+            
+            {% endif %}
 
             <!-- ESTOQUE -->
 

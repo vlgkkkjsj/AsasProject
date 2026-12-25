@@ -36,3 +36,41 @@ Thumbs.db
 .coverage
 htmlcov/
 usuarios.json
+
+# Testes automatizados
+**/tests.py
+**/tests/
+**/test_*.py
+core/test_support.py
+config/settings_test.py
+
+# Coverage
+.coverage
+.coverage.*
+.coveragerc
+htmlcov/
+coverage.xml
+coverage.json
+
+# Cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Ambiente virtual
+.venv/
+venv/
+
+# Credenciais
+.env
+.env.*
+!.env.example
+
+# Banco de dados local
+*.sqlite3
+*.sqlite3-journal
+
+# Arquivos locais
+media/
+staticfiles/
+*.log

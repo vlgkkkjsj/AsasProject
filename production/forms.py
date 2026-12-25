@@ -358,7 +358,7 @@ class ProductionCompletionForm(BaseProductionForm):
 
         super().__init__(*args, **kwargs)
 
-        self.fields["produced_quantity"].initial(
+        self.fields["produced_quantity"].initial=(
             order.planned_quantity
         )
     def clean(self):
