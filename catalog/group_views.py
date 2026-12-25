@@ -1,10 +1,12 @@
 from django.contrib import messages
 from django.db.models import Count, Q
+
 from django.shortcuts import (
     render,
     redirect,
     get_object_or_404,
 )
+
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
@@ -12,6 +14,7 @@ from accounts.decorators import role_required
 
 from .models import ArtistGroup
 from .group_forms import ArtistGroupForm
+from .storage_errors import save_catalog_form
 
 
 @role_required("owner", "manager")
@@ -23,34 +26,29 @@ def group_list(request):
     ).strip()
 
     groups = ArtistGroup.objects.annotate(
-
         total_idols=Count(
             "idols",
             distinct=True
         ),
-
         total_products=Count(
             "products",
             distinct=True
-        )
-
+        ),
     ).order_by("name")
 
     if search:
 
         groups = groups.filter(
-
             Q(name__icontains=search)
-
             | Q(fandom__icontains=search)
-
             | Q(agency__icontains=search)
-
         )
 
     context = {
 
         "page_title": "Grupos musicais",
+
+        "active_page": "artist_groups",
 
         "groups": groups,
 
@@ -109,20 +107,28 @@ def group_form(request, pk=None):
 
         if form.is_valid():
 
-            artist_group = form.save()
+            artist_group = save_catalog_form(form)
 
-            messages.success(
-                request,
-                f"Grupo '{artist_group.name}' salvo com sucesso!"
-            )
+            if artist_group is not None:
 
-            return redirect(return_url)
+                messages.success(
+                    request,
+                    f"Grupo '{artist_group.name}' salvo com sucesso!"
+                )
+
+                return redirect(return_url)
 
     else:
 
         form = ArtistGroupForm(
             instance=group
         )
+
+    title = (
+        "Editar grupo musical"
+        if group
+        else "Novo grupo musical"
+    )
 
     context = {
 
@@ -134,11 +140,11 @@ def group_form(request, pk=None):
 
         "return_url": return_url,
 
-        "title": (
-            "Editar grupo musical"
-            if group
-            else "Novo grupo musical"
-        ),
+        "title": title,
+
+        "page_title": title,
+
+        "active_page": "artist_groups",
     }
 
     return render(

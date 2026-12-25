@@ -9,7 +9,7 @@ from django.shortcuts import (
     render,
 )
 from django.views.decorators.http import require_POST
-
+from .storage_errors import save_catalog_form
 from accounts.decorators import role_required
 
 from .forms import ProductForm
@@ -144,23 +144,12 @@ def handle_product_form(request, product=None):
 
         if form.is_valid():
 
-            try:
+            saved_product = save_catalog_form(
+                form,
+                save_callback=save_product
+            )
 
-                saved_product = save_product(form)
-
-            except ValidationError as exc:
-
-                form.add_error(None, exc)
-
-            except IntegrityError:
-
-                form.add_error(
-                    None,
-                    "Não foi possível salvar. "
-                    "Verifique se o SKU já existe.",
-                )
-
-            else:
+            if saved_product is not None:
 
                 messages.success(
                     request,
@@ -174,7 +163,9 @@ def handle_product_form(request, product=None):
 
     else:
 
-        form = ProductForm(instance=product)
+        form = ProductForm(
+            instance=product
+        )
 
     title = (
         "Editar produto"
@@ -192,7 +183,6 @@ def handle_product_form(request, product=None):
             "product": product,
         },
     )
-
 
 @role_required("owner", "manager")
 def product_create(request):

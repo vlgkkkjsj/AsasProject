@@ -1,5 +1,5 @@
 from django import forms
-
+from django.core.files.uploadedfile import UploadedFile
 from .models import Idol, ArtistGroup
 from django.db.models import Q
 
@@ -75,6 +75,19 @@ class IdolForm(forms.ModelForm):
                         | Q(pk=self.instance.group_id)
                 ).order_by("name")
             )
+    def clean_image(self):
+    
+        image = self.cleaned_data.get("image")
+    
+        if isinstance(image, UploadedFile):
+        
+            if image.size > 5 * 1024 * 1024:
+            
+                raise forms.ValidationError(
+                    "A imagem deve possuir até 5 MB."
+                )
+    
+        return image
 
     def clean(self):
 

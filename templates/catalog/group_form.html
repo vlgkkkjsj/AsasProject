@@ -110,3 +110,9 @@
 </form>
 
 {% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    {% load static %}
+    <script src="{% static 'js/catalog.js' %}" defer></script>
+{% endblock %}

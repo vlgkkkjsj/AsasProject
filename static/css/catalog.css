@@ -575,3 +575,153 @@
     font-size: 11px;
     line-height: 1.6;
 }
+/* ========================================
+   ASAS CATALOG - PREMIUM FORM
+======================================== */
+
+.product-form {
+    border-radius: 22px;
+    box-shadow: 0 12px 40px rgba(67, 24, 90, 0.08);
+}
+
+.product-form .form-group {
+    min-width: 0;
+}
+
+.product-form .form-input {
+    min-height: 46px;
+
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.product-form .form-input:focus {
+    background-color: #FBF7FD;
+
+    border-color: #9254B8;
+
+    box-shadow:
+        0 0 0 4px rgba(146, 84, 184, 0.12);
+}
+
+/* CAMPOS FINANCEIROS */
+
+.catalog-price-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.catalog-price-field .form-input {
+    font-size: 18px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+
+    color: #4C1D68;
+
+    background-color: #F1E1F8;
+}
+
+.catalog-price-field .form-help {
+    font-size: 12px;
+    line-height: 1.6;
+    color: #715B7E;
+}
+
+/* TEXTOS AUXILIARES */
+
+.product-form .form-help {
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.product-form .form-input::placeholder {
+    color: #786681;
+    opacity: 1;
+}
+
+/* BOTOES */
+
+.catalog-inline-create,
+.product-form .btn {
+    transition:
+        background-color 180ms ease,
+        box-shadow 180ms ease,
+        transform 180ms ease;
+}
+
+@media (hover: hover) {
+
+    .catalog-inline-create:hover {
+        transform: translateY(-2px);
+
+        box-shadow:
+            0 5px 12px rgba(97, 36, 140, 0.13);
+    }
+
+    .product-form .btn-primary:hover {
+        transform: translateY(-2px);
+
+        box-shadow:
+            0 8px 18px rgba(97, 36, 140, 0.23);
+    }
+}
+
+/* VALIDACAO */
+
+.product-form .form-input[aria-invalid="true"] {
+    border-color: #DC2626;
+    background: #FFF5F5;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+
+    .product-form {
+        padding: 18px;
+        border-radius: 18px;
+    }
+
+    .product-form .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    .product-form .form-input {
+        min-height: 48px;
+        font-size: 16px;
+    }
+
+    .catalog-price-field .form-input {
+        font-size: 18px;
+    }
+
+    .product-form .form-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .product-form .form-actions .btn {
+        min-height: 48px;
+        justify-content: center;
+    }
+
+    .product-form .btn-primary {
+        order: -1;
+    }
+}
+
+/* ACESSIBILIDADE */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .product-form *,
+    .catalog-inline-create {
+        animation: none !important;
+        transition: none !important;
+    }
+}

@@ -12,7 +12,7 @@ from django.shortcuts import (
 )
 from django.urls import reverse
 from django.views.decorators.http import require_POST
-
+from .storage_errors import save_catalog_form
 from .models import Idol
 from .idol_forms import IdolForm
 
@@ -55,7 +55,6 @@ def idol_list(request):
         context,
     )
 
-
 @login_required
 @permission_required(
     "catalog.add_idol",
@@ -69,13 +68,8 @@ def idol_create(request):
     )
 
     if origin == "product":
-
-        return_url = reverse(
-            "catalog:product_create"
-        )
-
+        return_url = reverse("catalog:product_create")
     else:
-
         return_url = reverse("idols:list")
 
     if request.method == "POST":
@@ -87,14 +81,16 @@ def idol_create(request):
 
         if form.is_valid():
 
-            idol = form.save()
+            idol = save_catalog_form(form)
 
-            messages.success(
-                request,
-                f"Idol '{idol.name}' cadastrado com sucesso!",
-            )
+            if idol is not None:
 
-            return redirect(return_url)
+                messages.success(
+                    request,
+                    f"Idol '{idol.name}' cadastrado com sucesso!"
+                )
+
+                return redirect(return_url)
 
     else:
 
@@ -110,7 +106,6 @@ def idol_create(request):
             "return_url": return_url,
         },
     )
-
 
 @login_required
 @permission_required(
@@ -134,14 +129,16 @@ def idol_update(request, pk):
 
         if form.is_valid():
 
-            form.save()
+            updated_idol = save_catalog_form(form)
 
-            messages.success(
-                request,
-                "Idol atualizado com sucesso!",
-            )
+            if updated_idol is not None:
 
-            return redirect("idols:list")
+                messages.success(
+                    request,
+                    "Idol atualizado com sucesso!"
+                )
+
+                return redirect("idols:list")
 
     else:
 
@@ -157,7 +154,6 @@ def idol_update(request, pk):
             "return_url": reverse("idols:list"),
         },
     )
-
 
 @login_required
 @permission_required(

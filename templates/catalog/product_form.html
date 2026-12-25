@@ -1,4 +1,3 @@
-
 {% extends "layouts/base.html" %}
 {% load static %}
 
@@ -29,7 +28,6 @@
        class="btn btn-light">
 
         <i data-lucide="arrow-left"></i>
-
         Voltar
 
     </a>
@@ -42,11 +40,35 @@
 
     {% csrf_token %}
 
-    {% if form.non_field_errors %}
+    {% if form.errors %}
 
-        <div class="form-error">
+        <div class="form-error" role="alert">
 
-            {{ form.non_field_errors }}
+            <strong>
+                Não foi possível salvar o produto.
+            </strong>
+
+            <ul>
+
+                {% for error in form.non_field_errors %}
+
+                    <li>{{ error }}</li>
+
+                {% endfor %}
+
+                {% for field in form %}
+
+                    {% for error in field.errors %}
+
+                        <li>
+                            {{ field.label }}: {{ error }}
+                        </li>
+
+                    {% endfor %}
+
+                {% endfor %}
+
+            </ul>
 
         </div>
 
@@ -60,8 +82,6 @@
                 {% if field.name == 'description' or field.name == 'image' %}
                     full-width
                 {% endif %}">
-
-                <!-- CABECALHO DO CAMPO -->
 
                 <div class="catalog-field-heading">
 
@@ -77,78 +97,45 @@
 
                     </label>
 
-                    <!-- CADASTRO DE CATEGORIAS -->
+                    {% if not form.instance.pk %}
 
-                    {% if field.name == 'category' and perms.catalog.add_category %}
+                        {% if field.name == 'category' and perms.catalog.add_category %}
 
-                        <a href="{% url 'categories:create' %}?origin=product"
-                           class="catalog-inline-create">
+                            <a href="{% url 'categories:create' %}?origin=product"
+                               class="catalog-inline-create">
 
-                            <i data-lucide="plus"></i>
+                                <i data-lucide="plus"></i>
+                                Nova categoria
 
-                            Nova categoria
+                            </a>
 
-                        </a>
+                        {% elif field.name == 'group' %}
 
-                    <!-- CADASTRO DE IDOLS -->
+                            <a href="{% url 'artist_groups:create' %}?origin=product"
+                               class="catalog-inline-create">
 
-                    {% elif field.name == 'idol' and perms.catalog.add_idol %}
+                                <i data-lucide="plus"></i>
+                                Novo grupo
 
-                        <a href="{% url 'idols:create' %}?origin=product"
-                           class="catalog-inline-create">
+                            </a>
 
-                            <i data-lucide="plus"></i>
+                        {% elif field.name == 'idol' and perms.catalog.add_idol %}
 
-                            Novo idol
+                            <a href="{% url 'idols:create' %}?origin=product"
+                               class="catalog-inline-create">
 
-                        </a>
+                                <i data-lucide="plus"></i>
+                                Novo idol
+
+                            </a>
+
+                        {% endif %}
 
                     {% endif %}
 
                 </div>
-    
-                <a href="{% url 'artist_groups:list' %}">
-                
-                    Grupos musicais
-                
-                </a>
-
-                <!-- CAMPO DO FORMULARIO -->
 
                 {{ field }}
-
-                <!-- TEXTOS AUXILIARES -->
-
-                {% if field.name == 'category' and perms.catalog.add_category %}
-
-                    <small class="form-help">
-
-                        Crie uma categoria caso ela ainda não exista.
-
-                    </small>
-                    
-                {% elif field.name == 'group' and not form.instance.pk %}
-
-                    <a href="{% url 'artist_groups:create' %}?origin=product"
-                       class="catalog-inline-create">
-
-                        <i data-lucide="plus"></i>
-
-                        Novo grupo
-
-                    </a>                
-
-                {% elif field.name == 'idol' and perms.catalog.add_idol %}
-
-                    <small class="form-help">
-
-                        Cadastre um idol caso ele ainda não esteja disponível.
-
-                    </small>
-
-                {% endif %}
-
-                <!-- HELP TEXT DO DJANGO -->
 
                 {% if field.help_text %}
 
@@ -159,8 +146,6 @@
                     </small>
 
                 {% endif %}
-
-                <!-- ERROS DE VALIDACAO -->
 
                 {% for error in field.errors %}
 
@@ -178,8 +163,6 @@
 
     </div>
 
-    <!-- ACOES DO FORMULARIO -->
-
     <div class="form-actions">
 
         <a href="{% url 'catalog:product_list' %}"
@@ -193,7 +176,6 @@
                 class="btn btn-primary">
 
             <i data-lucide="save"></i>
-
             Salvar produto
 
         </button>
@@ -202,4 +184,10 @@
 
 </form>
 
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    {% load static %}
+    <script src="{% static 'js/catalog.js' %}" defer></script>
 {% endblock %}

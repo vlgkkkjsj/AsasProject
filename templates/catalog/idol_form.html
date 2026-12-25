@@ -1,4 +1,3 @@
-
 {% extends "layouts/base.html" %}
 {% load static %}
 
@@ -45,10 +44,36 @@
            name="origin"
            value="{{ origin }}">
 
-    {% if form.non_field_errors %}
+    {% if form.errors %}
 
-        <div class="form-error">
-            {{ form.non_field_errors }}
+        <div class="form-error" role="alert">
+
+            <strong>
+                Não foi possível salvar o idol.
+            </strong>
+
+            <ul>
+
+                {% for error in form.non_field_errors %}
+
+                    <li>{{ error }}</li>
+
+                {% endfor %}
+
+                {% for field in form %}
+
+                    {% for error in field.errors %}
+
+                        <li>
+                            {{ field.label }}: {{ error }}
+                        </li>
+
+                    {% endfor %}
+
+                {% endfor %}
+
+            </ul>
+
         </div>
 
     {% endif %}
@@ -62,36 +87,45 @@
                     full-width
                 {% endif %}">
 
-                <label for="{{ field.id_for_label }}">
+                <div class="catalog-field-heading">
 
-                    {{ field.label }}
+                    <label for="{{ field.id_for_label }}">
 
-                    {% if field.field.required %}
+                        {{ field.label }}
 
-                        <span class="required">*</span>
+                        {% if field.field.required %}
+
+                            <span class="required">*</span>
+
+                        {% endif %}
+
+                    </label>
+
+                    {% if field.name == 'group' and not form.instance.pk %}
+
+                        {% if request.user.is_superuser or request.user.role == "owner" or request.user.role == "manager" %}
+
+                            <a href="{% url 'artist_groups:create' %}?origin=idol"
+                               class="catalog-inline-create">
+
+                                <i data-lucide="plus"></i>
+                                Novo grupo
+
+                            </a>
+
+                        {% endif %}
 
                     {% endif %}
 
-                </label>
+                </div>
 
                 {{ field }}
 
-                {% if field.name == 'group' and not form.instance.pk %}             
+                {% if field.name == 'group' %}
 
-                    {% if request.user.is_superuser or request.user.role == "owner" or request.user.role == "manager" %}                
-
-                        <a href="{% url 'artist_groups:create' %}?origin=idol"
-                           class="catalog-inline-create">               
-
-                            <i data-lucide="plus"></i>              
-
-                            Novo grupo musical              
-
-                        </a>                
-
-                    {% endif %}             
-
-                {% endif %}
+                    <small class="form-help">
+                        Grupo musical ao qual o idol pertence.
+                    </small>
 
                 {% elif field.name == 'real_name' %}
 
@@ -102,15 +136,13 @@
                 {% elif field.name == 'image' %}
 
                     <small class="form-help">
-                        Fotografia utilizada na identificação
-                        do artista.
+                        Fotografia de até 5 MB.
                     </small>
 
                 {% elif field.name == 'is_active' %}
 
                     <small class="form-help">
-                        Define se o idol está disponível
-                        para utilização.
+                        Define se o idol está disponível no catálogo.
                     </small>
 
                 {% endif %}
@@ -118,7 +150,9 @@
                 {% for error in field.errors %}
 
                     <span class="field-error">
+
                         {{ error }}
+
                     </span>
 
                 {% endfor %}
@@ -150,4 +184,10 @@
 
 </form>
 
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    {% load static %}
+    <script src="{% static 'js/catalog.js' %}" defer></script>
 {% endblock %}

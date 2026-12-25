@@ -1,9 +1,9 @@
 from django import forms
-
-from .models import Product
 from django.db.models import Q
+from django.core.files.uploadedfile import UploadedFile
 
 from .models import Product, ArtistGroup
+
 
 class ProductForm(forms.ModelForm):
 
@@ -27,6 +27,11 @@ class ProductForm(forms.ModelForm):
             "status",
         ]
 
+        localized_fields = (
+            "cost_price",
+            "sale_price",
+        )
+
         labels = {
             "sku": "Código do produto (SKU)",
             "name": "Nome do produto",
@@ -44,6 +49,11 @@ class ProductForm(forms.ModelForm):
         }
 
         help_texts = {
+
+            "sku": (
+                "Deixe vazio para gerar automaticamente."
+            ),
+
             "cost_price": (
                 "Valor gasto para produzir ou adquirir "
                 "uma unidade do produto."
@@ -71,22 +81,20 @@ class ProductForm(forms.ModelForm):
                     "placeholder": (
                         "Descreva as características "
                         "do produto..."
-                    ),
+                    )
                 }
             ),
 
-            "cost_price": forms.NumberInput(
+            "cost_price": forms.TextInput(
                 attrs={
-                    "step": "0.01",
-                    "min": "0",
+                    "inputmode": "decimal",
                     "placeholder": "0,00",
                 }
             ),
 
-            "sale_price": forms.NumberInput(
+            "sale_price": forms.TextInput(
                 attrs={
-                    "step": "0.01",
-                    "min": "0",
+                    "inputmode": "decimal",
                     "placeholder": "0,00",
                 }
             ),
@@ -96,6 +104,7 @@ class ProductForm(forms.ModelForm):
                     "accept": "image/*",
                 }
             ),
+
         }
 
     def __init__(self, *args, **kwargs):
@@ -104,10 +113,18 @@ class ProductForm(forms.ModelForm):
 
         self.fields["sku"].required = False
 
-        self.fields["sku"].help_text = (
-            "Deixe vazio para gerar automaticamente."
-        )
-
+        if not self.instance.pk and not self.is_bound:
+            self.initial["cost_price"] = None
+            self.initial["sale_price"] = None
+        
+            self.fields["cost_price"].widget.attrs["placeholder"] = (
+                "Ex.: 1,50"
+            )
+        
+            self.fields["sale_price"].widget.attrs["placeholder"] = (
+                "Ex.: 5,00"
+            )
+        
         self.fields["name"].widget.attrs.update({
             "placeholder": "Ex.: Photocard personalizado",
         })
@@ -127,14 +144,15 @@ class ProductForm(forms.ModelForm):
         self.fields["collection"].empty_label = (
             "Selecione uma coleção"
         )
+
         group_filter = Q(is_active=True)
-        
+
         if self.instance.pk and self.instance.group_id:
-        
+
             group_filter |= Q(
                 pk=self.instance.group_id
             )
-        
+
         self.fields["group"].queryset = (
             ArtistGroup.objects.filter(
                 group_filter
@@ -145,7 +163,7 @@ class ProductForm(forms.ModelForm):
 
             if isinstance(
                 field.widget,
-                forms.CheckboxInput,
+                forms.CheckboxInput
             ):
 
                 field.widget.attrs["class"] = (
@@ -160,9 +178,10 @@ class ProductForm(forms.ModelForm):
 
     def clean_sku(self):
 
-        sku = self.cleaned_data.get("sku", "")
-
-        return sku.strip().upper()
+        return self.cleaned_data.get(
+            "sku",
+            ""
+        ).strip().upper()
 
     def clean_name(self):
 
@@ -172,10 +191,12 @@ class ProductForm(forms.ModelForm):
 
         image = self.cleaned_data.get("image")
 
-        if image and image.size > 5 * 1024 * 1024:
+        if isinstance(image, UploadedFile):
 
-            raise forms.ValidationError(
-                "A imagem deve possuir até 5 MB."
-            )
+            if image.size > 5 * 1024 * 1024:
+
+                raise forms.ValidationError(
+                    "A imagem deve possuir até 5 MB."
+                )
 
         return image
