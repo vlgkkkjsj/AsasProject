@@ -1,0 +1,74 @@
+{% extends "production/base.html" %}
+
+{% block production_content %}
+<header class="production-heading">
+    <div>
+        <span class="production-eyebrow">ENGENHARIA DE PRODUTO</span>
+        <h1>Fichas técnicas</h1>
+        <p>Gerencie receitas, insumos e custos de fabricação.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'production:bom_create' %}">
+        <i data-lucide="plus"></i> Nova ficha técnica
+    </a>
+</header>
+
+<section class="production-card">
+    <form method="get" class="production-filters">
+        <input class="form-input" type="search" name="q"
+               value="{{ search }}" placeholder="Buscar ficha ou produto">
+        <button class="btn btn-primary">Buscar</button>
+    </form>
+
+    <div class="production-table-wrapper">
+        <table class="production-table">
+            <thead>
+                <tr>
+                    <th>Ficha técnica</th>
+                    <th>Produto</th>
+                    <th>Custo unitário estimado</th>
+                    <th>Tempo por unidade</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bom in page_obj %}
+                <tr>
+                    <td><strong>{{ bom.name }}</strong></td>
+                    <td>{{ bom.product.name }}</td>
+                    <td>R$ {{ bom.total_unit_cost|floatformat:2 }}</td>
+                    <td>{{ bom.estimated_minutes }} min</td>
+                    <td>
+                        {% if bom.is_active %}
+                        <span class="production-badge completed">Ativa</span>
+                        {% else %}
+                        <span class="production-badge cancelled">Inativa</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a class="production-icon-button"
+                           href="{% url 'production:bom_detail' bom.pk %}"
+                           title="Visualizar">
+                            <i data-lucide="eye"></i>
+                        </a>
+                        <a class="production-icon-button"
+                           href="{% url 'production:bom_update' bom.pk %}"
+                           title="Editar">
+                            <i data-lucide="pencil"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="production-empty">
+                        Nenhuma ficha técnica cadastrada.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% include "production/components/pagination.html" %}
+</section>
+{% endblock %}

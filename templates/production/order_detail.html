@@ -1,0 +1,155 @@
+{% extends "production/base.html" %}
+
+{% block production_content %}
+<header class="production-heading">
+    <div>
+        <span class="production-eyebrow">{{ order.code }}</span>
+        <h1>{{ order.product.name }}</h1>
+        <span class="production-badge {{ order.status }}">
+            {{ order.get_status_display }}
+        </span>
+    </div>
+    <a class="btn btn-light" href="{% url 'production:order_list' %}">
+        Voltar
+    </a>
+</header>
+
+<section class="production-card">
+    <h2>Fluxo de produção</h2>
+
+    <div class="production-workflow">
+        <span class="{% if order.status == 'draft' %}current{% endif %}">
+            Rascunho
+        </span>
+        <span class="{% if order.status == 'planned' %}current{% endif %}">
+            Planejada
+        </span>
+        <span class="{% if order.status == 'in_progress' %}current{% endif %}">
+            Em produção
+        </span>
+        <span class="{% if order.status == 'completed' %}current{% endif %}">
+            Concluída
+        </span>
+    </div>
+
+    <div class="production-actions">
+        {% if order.status == 'draft' %}
+        <form method="post" action="{% url 'production:order_plan' order.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-primary">Planejar produção</button>
+        </form>
+        {% elif order.status == 'planned' %}
+        <form method="post" action="{% url 'production:order_start' order.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-primary">Iniciar produção</button>
+        </form>
+        {% elif order.status == 'in_progress' %}
+        <a class="btn btn-primary" href="{% url 'production:order_complete' order.pk %}">
+            Concluir produção
+        </a>
+        {% endif %}
+
+        {% if order.status != 'completed' and order.status != 'cancelled' %}
+        <a class="production-btn-danger"
+           href="{% url 'production:order_cancel' order.pk %}">
+            Cancelar produção
+        </a>
+        {% endif %}
+    </div>
+</section>
+
+<div class="production-stats">
+    <article class="production-stat">
+        <span>Quantidade planejada</span>
+        <strong>{{ order.planned_quantity }}</strong>
+    </article>
+    <article class="production-stat">
+        <span>Quantidade produzida</span>
+        <strong>{{ order.produced_quantity }}</strong>
+    </article>
+    <article class="production-stat">
+        <span>Unidades rejeitadas</span>
+        <strong>{{ order.rejected_quantity }}</strong>
+    </article>
+    <article class="production-stat">
+        <span>Custo estimado</span>
+        <strong>R$ {{ order.estimated_cost|floatformat:2 }}</strong>
+    </article>
+
+    {% if order.status == 'completed' %}
+    <article class="production-stat">
+        <span>Custo real</span>
+        <strong>R$ {{ order.total_actual_cost|floatformat:2 }}</strong>
+    </article>
+    <article class="production-stat">
+        <span>Custo real por unidade</span>
+        <strong>R$ {{ order.actual_unit_cost|floatformat:2 }}</strong>
+    </article>
+    <article class="production-stat">
+        <span>Eficiência produtiva</span>
+        <strong>{{ order.production_efficiency|floatformat:1 }}%</strong>
+    </article>
+    <article class="production-stat">
+        <span>Variação de custo</span>
+        <strong>R$ {{ order.cost_variance|floatformat:2 }}</strong>
+    </article>
+    {% endif %}
+</div>
+
+<section class="production-card">
+    <h2>Consumo de materiais</h2>
+    <div class="production-table-wrapper">
+        <table class="production-table">
+            <thead>
+                <tr>
+                    <th>Material</th>
+                    <th>Planejado</th>
+                    <th>Consumido</th>
+                    <th>Desperdício</th>
+                    <th>Custo unitário</th>
+                    <th>Custo total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in consumptions %}
+                <tr>
+                    <td>{{ item.material.name }}</td>
+                    <td>{{ item.planned_quantity|floatformat:4 }}</td>
+                    <td>{{ item.consumed_quantity|floatformat:4 }}</td>
+                    <td>{{ item.waste_quantity|floatformat:4 }}</td>
+                    <td>R$ {{ item.unit_cost|floatformat:4 }}</td>
+                    <td>R$ {{ item.total_cost|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6">Nenhum consumo registrado.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="production-card">
+    <h2>Informações da ordem</h2>
+    <div class="production-summary">
+        <span>Responsável pela criação</span>
+        <strong>{{ order.created_by|default:"—" }}</strong>
+
+        <span>Data planejada</span>
+        <strong>{{ order.planned_date|date:"d/m/Y"|default:"—" }}</strong>
+
+        <span>Início</span>
+        <strong>{{ order.started_at|date:"d/m/Y H:i"|default:"—" }}</strong>
+
+        <span>Conclusão</span>
+        <strong>{{ order.completed_at|date:"d/m/Y H:i"|default:"—" }}</strong>
+
+        <span>Responsável pela conclusão</span>
+        <strong>{{ order.completed_by|default:"—" }}</strong>
+    </div>
+
+    <h2>Observações</h2>
+    <p class="production-notes">
+        {{ order.notes|default:"Nenhuma observação."|linebreaksbr }}
+    </p>
+</section>
+{% endblock %}

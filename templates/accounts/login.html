@@ -1,0 +1,206 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <meta name="theme-color" content="#DCA5F4">
+
+    <title>
+        Entrar | Asas de Papel
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/login.css' %}"
+    >
+
+</head>
+
+<body>
+
+    <main class="login-page">
+
+        <div class="login-shell">
+
+            <section class="brand-panel">
+
+                <div class="brand-symbol">
+                    🦋
+                </div>
+
+                <h1>Asas de Papel</h1>
+
+                <p>
+                    Criatividade que transforma.
+                </p>
+
+                <div class="brand-decoration decoration-one">
+                </div>
+
+                <div class="brand-decoration decoration-two">
+                </div>
+
+            </section>
+
+            <section class="login-card">
+
+                <div class="mobile-brand">
+
+                    <div class="brand-symbol">
+                        🦋
+                    </div>
+
+                    <strong>Asas de Papel</strong>
+
+                </div>
+
+                <header class="login-heading">
+
+                    <h2>Bem-vinda!</h2>
+
+                    <p>
+                        Acesse seu espaço de gestão.
+                    </p>
+
+                </header>
+
+                {% if form.errors %}
+
+                    <div
+                        class="login-error"
+                        role="alert"
+                    >
+
+                        Usuário ou senha inválidos.
+                        Confira suas informações.
+
+                    </div>
+
+                {% endif %}
+
+                <form method="post" class="login-form">
+
+                    {% csrf_token %}
+
+                    <div class="form-group">
+
+                        <label for="{{ form.username.id_for_label }}">
+                            Usuário
+                        </label>
+
+                        {{ form.username }}
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="{{ form.password.id_for_label }}">
+                            Senha
+                        </label>
+
+                        <div class="password-wrapper">
+
+                            {{ form.password }}
+
+                            <button
+                                type="button"
+                                id="toggle-password"
+                                aria-label="Mostrar senha"
+                                aria-pressed="false"
+                            >
+
+                                Mostrar
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <input
+                        type="hidden"
+                        name="next"
+                        value="{{ next }}"
+                    >
+
+                    <button
+                        type="submit"
+                        class="login-button"
+                    >
+
+                        Acessar plataforma
+
+                        <span aria-hidden="true">→</span>
+
+                    </button>
+
+                </form>
+
+                <footer class="login-footer">
+
+                    AsasProject &copy; {% now "Y" %}
+
+                    <span>
+                        Asas de Papel
+                    </span>
+
+                </footer>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <script>
+
+        const toggle = document.getElementById(
+            "toggle-password"
+        );
+
+        const password = document.getElementById(
+            "{{ form.password.id_for_label }}"
+        );
+
+        if (toggle && password) {
+
+            toggle.addEventListener("click", () => {
+
+                const visible =
+                    password.type === "password";
+
+                password.type =
+                    visible ? "text" : "password";
+
+                toggle.textContent =
+                    visible ? "Ocultar" : "Mostrar";
+
+                toggle.setAttribute(
+                    "aria-label",
+                    visible ? "Ocultar senha" : "Mostrar senha"
+                );
+
+                toggle.setAttribute(
+                    "aria-pressed",
+                    String(visible)
+                );
+
+            });
+
+        }
+
+    </script>
+
+</body>
+
+</html>

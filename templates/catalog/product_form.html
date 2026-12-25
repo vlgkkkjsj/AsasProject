@@ -1,0 +1,117 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}
+{{ page_title }} | AsasProject
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'css/catalog.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+
+    <div>
+
+        <h2>{{ page_title }}</h2>
+
+        <p>
+            Preencha as informações comerciais do produto.
+        </p>
+
+    </div>
+
+    <a href="{% url 'catalog:product_list' %}"
+       class="btn btn-light">
+
+        <i data-lucide="arrow-left"></i>
+        Voltar
+
+    </a>
+
+</section>
+
+<form method="post"
+      enctype="multipart/form-data"
+      class="card product-form">
+
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+
+        <div class="form-error">
+
+            {{ form.non_field_errors }}
+
+        </div>
+
+    {% endif %}
+
+    <div class="form-grid">
+
+        {% for field in form %}
+
+            <div class="form-group
+                {% if field.name == 'description' or field.name == 'image' %}
+                    full-width
+                {% endif %}">
+
+                <label for="{{ field.id_for_label }}">
+
+                    {{ field.label }}
+
+                    {% if field.field.required %}
+                        <span class="required">*</span>
+                    {% endif %}
+
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+
+                    <small class="form-help">
+                        {{ field.help_text }}
+                    </small>
+
+                {% endif %}
+
+                {% for error in field.errors %}
+
+                    <span class="field-error">
+                        {{ error }}
+                    </span>
+
+                {% endfor %}
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="form-actions">
+
+        <a href="{% url 'catalog:product_list' %}"
+           class="btn btn-light">
+
+            Cancelar
+
+        </a>
+
+        <button type="submit"
+                class="btn btn-primary">
+
+            <i data-lucide="save"></i>
+            Salvar produto
+
+        </button>
+
+    </div>
+
+</form>
+
+{% endblock %}

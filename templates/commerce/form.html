@@ -1,0 +1,46 @@
+{% extends "commerce/base.html" %}
+
+{% block commercial_content %}
+
+<header class="commercial-heading">
+
+    <div>
+
+        <small>ASAS COMERCIAL</small>
+
+        <h2>{{ page_title }}</h2>
+
+        <p>Preencha os dados para continuar.</p>
+
+    </div>
+
+</header>
+
+<section class="commercial-card">
+
+    <form method="post"
+          class="commercial-form">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="commercial-actions">
+
+            <a href="{% url 'commerce:sale_list' %}"
+               class="commercial-button">
+                Voltar
+            </a>
+
+            <button type="submit"
+                    class="commercial-button primary">
+                Continuar
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

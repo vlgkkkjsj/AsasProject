@@ -1,0 +1,287 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}
+Asas AI Manager | AsasProject
+{% endblock %}
+
+{% block content %}
+
+<div id="asa-ai">
+
+    <header class="ai-welcome">
+
+        <a href="{% url 'core:dashboard' %}">
+            ← Visão geral
+        </a>
+
+        <h2>✦ Asas AI Manager</h2>
+
+        <p>
+            Vamos planejar novas oportunidades?
+        </p>
+
+        <small>
+            {% if ready %}
+                Gemini configurado
+            {% else %}
+                Modo local
+            {% endif %}
+        </small>
+
+    </header>
+
+    {% if last %}
+
+        <section aria-live="polite">
+
+            <h3>
+                {{ last.question|default:"Sua pergunta" }}
+            </h3>
+
+            {% if last.error %}
+
+                <p>{{ last.error }}</p>
+
+            {% else %}
+
+                <small>
+                    Resposta gerada por IA.
+                    Confira antes de utilizar.
+                </small>
+
+                <div class="answer" id="asas-answer">
+                    {{ last.answer }}
+                </div>
+
+            {% endif %}
+
+            <form class="tools" method="post">
+
+                {% csrf_token %}
+
+                {% if last.answer %}
+                    <button type="button" id="asas-copy">
+                        Copiar resposta
+                    </button>
+                {% endif %}
+
+                <button name="clear" value="1">
+                    Limpar
+                </button>
+
+            </form>
+
+        </section>
+
+    {% endif %}
+
+    {% if ready %}
+
+        <form method="post" id="asas-ask">
+
+            {% csrf_token %}
+
+            <h3>Como posso ajudar?</h3>
+
+            <small>
+                Sua pergunta será enviada ao Google.
+                Não informe dados pessoais ou confidenciais.
+            </small>
+
+            <textarea
+                name="question"
+                aria-label="Pergunta"
+                rows="3"
+                maxlength="500"
+                placeholder="Como montar um kit de photocards?"
+            ></textarea>
+
+            {% if allow_counts %}
+
+                <label>
+                    <input type="checkbox" name="share">
+                    Enviar contagens públicas da loja
+                </label>
+
+            {% endif %}
+
+            <details>
+
+                <summary>Conferir indicadores</summary>
+
+                {% for key, value in stats.items %}
+
+                    <div class="local">
+                        {{ key }}
+                        <b>{{ value|default_if_none:"—" }}</b>
+                    </div>
+
+                {% endfor %}
+
+            </details>
+
+            <button class="send" type="submit">
+                Perguntar à Asas
+            </button>
+
+            <strong>Consultas rápidas</strong>
+
+            <div class="choices">
+
+                {% for key, title in tasks.items %}
+
+                    <button
+                        name="task"
+                        value="{{ key }}"
+                        type="submit"
+                    >
+                        {{ title }}
+                    </button>
+
+                {% endfor %}
+
+            </div>
+
+            <p id="asas-busy" role="status"></p>
+
+        </form>
+
+    {% endif %}
+
+    <section>
+
+        <h3>Resumo da loja</h3>
+
+        <small>
+            Estas informações permanecem no sistema.
+        </small>
+
+        <div class="local">
+            Vendas no mês
+            <b>{{ d.sales_count }}</b>
+        </div>
+
+        <div class="local">
+            Encomendas pendentes
+            <b>{{ d.pending_orders }}</b>
+        </div>
+
+        <div class="local">
+            Unidades disponíveis
+            <b>{{ stats.unidades_disponiveis }}</b>
+        </div>
+
+        <h3>Alertas de estoque</h3>
+
+        {% for item in d.stock_alerts|slice:":8" %}
+
+            <div class="local">
+
+                <span>
+                    {{ item.product.name }}
+
+                    <small>
+                        Mínimo: {{ item.minimum_quantity }}
+                    </small>
+                </span>
+
+                <b>
+                    {{ item.available_quantity }} un.
+                </b>
+
+            </div>
+
+        {% empty %}
+
+            <p>Nenhum alerta de estoque.</p>
+
+        {% endfor %}
+
+        <h3>Produtos mais vendidos</h3>
+
+        {% for item in d.best_sellers|slice:":5" %}
+
+            <div class="local">
+
+                {{ item.product_name }}
+
+                <b>{{ item.sold_quantity }} un.</b>
+
+            </div>
+
+        {% empty %}
+
+            <p>
+                O ranking será preenchido após
+                as primeiras vendas.
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+<script>
+
+(() => {
+
+    const ask = document.querySelector("#asas-ask");
+
+    ask?.addEventListener("submit", event => {
+
+        if (ask.dataset.busy) {
+
+            event.preventDefault();
+
+            return;
+
+        }
+
+        ask.dataset.busy = "1";
+
+        document.querySelector("#asas-busy")
+            .textContent = "Preparando sua resposta...";
+
+    });
+
+    window.addEventListener("pageshow", () => {
+
+        if (ask) {
+
+            delete ask.dataset.busy;
+
+            document.querySelector("#asas-busy")
+                .textContent = "";
+
+        }
+
+    });
+
+    document
+        .querySelector("#asas-copy")
+        ?.addEventListener("click", async function () {
+
+            try {
+
+                await navigator.clipboard.writeText(
+                    document.querySelector("#asas-answer")
+                        .textContent
+                );
+
+                this.textContent = "Copiado!";
+
+            } catch {
+
+                this.textContent =
+                    "Selecione o texto para copiar";
+
+            }
+
+        });
+
+})();
+
+</script>
+
+{% endblock %}

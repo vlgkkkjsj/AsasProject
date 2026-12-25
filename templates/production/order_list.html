@@ -1,0 +1,82 @@
+{% extends "production/base.html" %}
+
+{% block production_content %}
+<header class="production-heading">
+    <div>
+        <span class="production-eyebrow">FABRICAÇÃO</span>
+        <h1>Ordens de produção</h1>
+        <p>Acompanhe o planejamento e a execução das fabricações.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'production:order_create' %}">
+        <i data-lucide="plus"></i> Nova produção
+    </a>
+</header>
+
+<section class="production-card">
+    <form method="get" class="production-filters">
+        <input class="form-input" type="search" name="q"
+               value="{{ search }}" placeholder="Buscar ordem ou produto">
+
+        <select name="status" class="form-input">
+            <option value="">Todos os status</option>
+            {% for value, label in status_choices %}
+            <option value="{{ value }}"
+                {% if selected_status == value %}selected{% endif %}>
+                {{ label }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <button class="btn btn-primary">Filtrar</button>
+    </form>
+
+    <div class="production-table-wrapper">
+        <table class="production-table">
+            <thead>
+                <tr>
+                    <th>Ordem</th>
+                    <th>Produto</th>
+                    <th>Planejado</th>
+                    <th>Produzido</th>
+                    <th>Custo estimado</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in page_obj %}
+                <tr>
+                    <td>
+                        <strong>{{ order.code }}</strong>
+                        <small>{{ order.created_at|date:"d/m/Y" }}</small>
+                    </td>
+                    <td>{{ order.product.name }}</td>
+                    <td>{{ order.planned_quantity }}</td>
+                    <td>{{ order.produced_quantity }}</td>
+                    <td>R$ {{ order.estimated_cost|floatformat:2 }}</td>
+                    <td>
+                        <span class="production-badge {{ order.status }}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <a class="production-icon-button"
+                           href="{% url 'production:order_detail' order.pk %}"
+                           title="Visualizar">
+                            <i data-lucide="eye"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="production-empty">
+                        Nenhuma ordem de produção encontrada.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "production/components/pagination.html" %}
+</section>
+{% endblock %}

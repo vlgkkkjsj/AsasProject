@@ -1,0 +1,429 @@
+{% extends "commerce/base.html" %}
+
+{% block commercial_content %}
+
+<header class="commercial-heading">
+
+    <div>
+
+        <small>ASAS PDV</small>
+
+        <h2>{{ sale.code }}</h2>
+
+        <p>{{ sale.get_status_display }}</p>
+
+    </div>
+
+    <a href="{% url 'commerce:sale_pdf' sale.pk %}"
+       class="commercial-button primary">
+
+        Baixar PDF
+
+    </a>
+
+</header>
+
+<div class="commercial-metrics">
+
+    <article>
+        <small>Subtotal</small>
+        <strong>R$ {{ sale.subtotal|floatformat:2 }}</strong>
+    </article>
+
+    <article>
+        <small>Descontos</small>
+        <strong>R$ {{ sale.discount_amount|floatformat:2 }}</strong>
+    </article>
+
+    <article>
+        <small>Total da venda</small>
+        <strong>R$ {{ sale.total_amount|floatformat:2 }}</strong>
+    </article>
+
+    <article>
+        <small>Recebido após estornos</small>
+        <strong>R$ {{ paid|floatformat:2 }}</strong>
+    </article>
+
+</div>
+
+{% if order %}
+
+<section class="commercial-card">
+
+    <h3>Encomenda {{ order.code }}</h3>
+
+    <p>{{ order.customer_name }}</p>
+
+    <p>{{ order.customer_phone }}</p>
+
+    <p>{{ order.customer_instagram }}</p>
+
+    <p>{{ order.get_status_display }}</p>
+
+    <p>{{ order.customization }}</p>
+
+    <p>{{ order.delivery_location }}</p>
+
+    {% if order.delivery_date %}
+
+        <p>
+            Entrega em {{ order.delivery_date|date:"d/m/Y" }}
+        </p>
+
+    {% endif %}
+
+    {% if order.status == "confirmed" %}
+
+        <form method="post"
+              action="{% url 'commerce:sale_action' sale.pk %}">
+
+            {% csrf_token %}
+
+            <button name="action"
+                    value="production"
+                    class="commercial-button">
+
+                Criar ordens de produção
+
+            </button>
+
+        </form>
+
+    {% endif %}
+
+    {% if order.status == "confirmed" or order.status == "in_production" %}
+
+        <form method="post"
+              action="{% url 'commerce:sale_action' sale.pk %}">
+
+            {% csrf_token %}
+
+            <button name="action"
+                    value="ready"
+                    class="commercial-button primary">
+
+                Marcar como pronta
+
+            </button>
+
+        </form>
+
+    {% endif %}
+
+</section>
+
+{% endif %}
+
+{% if sale.status == "draft" %}
+
+<section class="commercial-card">
+
+    <h3>Adicionar produto</h3>
+
+    <form method="post"
+          class="commercial-form"
+          action="{% url 'commerce:sale_action' sale.pk %}">
+
+        {% csrf_token %}
+
+        {{ cart_form.as_p }}
+
+        <button name="action"
+                value="add"
+                class="commercial-button primary">
+
+            Adicionar à venda
+
+        </button>
+
+    </form>
+
+</section>
+
+{% endif %}
+
+<section class="commercial-card">
+
+    <h3>Itens da venda</h3>
+
+    <div class="commercial-table-wrapper">
+
+        <table class="commercial-table">
+
+            <thead>
+
+                <tr>
+                    <th>Produto</th>
+                    <th>Quantidade</th>
+                    <th>Preço</th>
+                    <th>Total</th>
+                    <th>Ações</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for item in sale.items.all %}
+
+                <tr>
+
+                    <td>{{ item.product_name }}</td>
+
+                    <td>{{ item.quantity }}</td>
+
+                    <td>R$ {{ item.unit_price|floatformat:2 }}</td>
+
+                    <td>R$ {{ item.total_amount|floatformat:2 }}</td>
+
+                    <td>
+
+                        {% if sale.status == "draft" %}
+
+                        <form method="post"
+                              action="{% url 'commerce:sale_action' sale.pk %}">
+
+                            {% csrf_token %}
+
+                            <input type="hidden"
+                                   name="item_id"
+                                   value="{{ item.pk }}">
+
+                            <button name="action"
+                                    value="remove"
+                                    class="commercial-button danger">
+
+                                Remover
+
+                            </button>
+
+                        </form>
+
+                        {% endif %}
+
+                        {% if sale.status == "completed" or sale.status == "partially_refunded" %}
+
+                        <details>
+
+                            <summary>Devolver</summary>
+
+                            <form method="post"
+                                  action="{% url 'commerce:sale_action' sale.pk %}">
+
+                                {% csrf_token %}
+
+                                <input type="hidden"
+                                       name="item_id"
+                                       value="{{ item.pk }}">
+
+                                <input type="hidden"
+                                       name="request_key"
+                                       value="{{ refund_key }}">
+
+                                <label>Quantidade</label>
+
+                                <input type="number"
+                                       name="quantity"
+                                       value="1"
+                                       min="1"
+                                       max="{{ item.quantity }}"
+                                       class="form-input"
+                                       required>
+
+                                <label>Motivo</label>
+
+                                <input name="reason"
+                                       class="form-input"
+                                       required>
+
+                                <label>
+
+                                    <input type="checkbox"
+                                           name="return_to_stock"
+                                           checked>
+
+                                    Retornar ao estoque
+
+                                </label>
+
+                                <button name="action"
+                                        value="refund"
+                                        class="commercial-button danger">
+
+                                    Registrar devolução
+
+                                </button>
+
+                            </form>
+
+                        </details>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="5">
+                        Adicione o primeiro produto.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% if sale.status == "draft" %}
+
+<section class="commercial-card">
+
+    <h3>Preparar venda</h3>
+
+    <form method="post"
+          action="{% url 'commerce:sale_action' sale.pk %}">
+
+        {% csrf_token %}
+
+        {{ prepare_form.as_p }}
+
+        <button name="action"
+                value="prepare"
+                class="commercial-button primary">
+
+            Confirmar e reservar produtos
+
+        </button>
+
+    </form>
+
+</section>
+
+{% endif %}
+
+{% if sale.status == "pending" %}
+
+<section class="commercial-card">
+
+    <h3>Pagamento</h3>
+
+    <p>Saldo de R$ {{ remaining|floatformat:2 }}</p>
+
+    {% if remaining > 0 %}
+
+    <form method="post"
+          class="commercial-form"
+          action="{% url 'commerce:sale_action' sale.pk %}">
+
+        {% csrf_token %}
+
+        {{ payment_form.as_p }}
+
+        <button name="action"
+                value="payment"
+                class="commercial-button primary">
+
+            Registrar pagamento
+
+        </button>
+
+    </form>
+
+    {% else %}
+
+    <form method="post"
+          action="{% url 'commerce:sale_action' sale.pk %}">
+
+        {% csrf_token %}
+
+        <button name="action"
+                value="complete"
+                class="commercial-button primary">
+
+            {% if order %}
+                Concluir entrega
+            {% else %}
+                Finalizar venda
+            {% endif %}
+
+        </button>
+
+    </form>
+
+    {% endif %}
+
+</section>
+
+{% endif %}
+
+<section class="commercial-card">
+
+    <h3>Histórico de pagamentos</h3>
+
+    {% for payment in sale.payments.all %}
+
+        <div class="payment-row">
+
+            <strong>
+                {{ payment.get_method_display }}
+            </strong>
+
+            <p>Valor de R$ {{ payment.amount|floatformat:2 }}</p>
+
+            <p>Troco de R$ {{ payment.change_amount|floatformat:2 }}</p>
+
+            <p>Estornado R$ {{ payment.refunded_amount|floatformat:2 }}</p>
+
+            <small>{{ payment.get_status_display }}</small>
+
+        </div>
+
+    {% empty %}
+
+        <p>Nenhum pagamento registrado.</p>
+
+    {% endfor %}
+
+</section>
+
+{% if sale.status == "draft" or sale.status == "pending" or sale.status == "completed" %}
+
+<section class="commercial-card">
+
+    <details>
+
+        <summary>Cancelar venda</summary>
+
+        <form method="post"
+              action="{% url 'commerce:sale_action' sale.pk %}">
+
+            {% csrf_token %}
+
+            {{ cancel_form.as_p }}
+
+            <button name="action"
+                    value="cancel"
+                    class="commercial-button danger">
+
+                Confirmar cancelamento
+
+            </button>
+
+        </form>
+
+    </details>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

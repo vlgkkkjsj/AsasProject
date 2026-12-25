@@ -1,0 +1,92 @@
+
+{% extends "production/base.html" %}
+
+{% block production_content %}
+
+<header class="production-heading">
+    <div>
+        <span class="production-eyebrow">PRODUÇÃO</span>
+        <h1>{{ page_title }}</h1>
+        <p>Preencha as informações abaixo.</p>
+    </div>
+
+    <a class="btn btn-light" href="{% url back_url %}">
+        <i data-lucide="arrow-left"></i>
+        Voltar
+    </a>
+</header>
+
+<div class="production-form-layout">
+
+    <section class="production-card">
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="production-form-grid">
+                {% include "production/components/fields.html" %}
+            </div>
+
+            <div class="production-actions">
+                <a class="btn btn-light" href="{% url back_url %}">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    <i data-lucide="save"></i>
+                    Confirmar operação
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+
+    {% if material %}
+    <aside class="production-card">
+        <h2>Material selecionado</h2>
+
+        <div class="production-summary">
+            <span>Material</span>
+            <strong>{{ material.name }}</strong>
+
+            <span>Código</span>
+            <strong>{{ material.code }}</strong>
+
+            <span>Quantidade atual</span>
+            <strong>
+                {{ material.quantity|floatformat:4 }}
+                {{ material.get_unit_display }}
+            </strong>
+
+            <span>Custo unitário</span>
+            <strong>
+                R$ {{ material.unit_cost|floatformat:4 }}
+            </strong>
+        </div>
+    </aside>
+    {% endif %}
+
+    {% if order %}
+    <aside class="production-card">
+        <h2>Ordem selecionada</h2>
+
+        <div class="production-summary">
+            <span>Código</span>
+            <strong>{{ order.code }}</strong>
+
+            <span>Produto</span>
+            <strong>{{ order.product.name }}</strong>
+
+            <span>Quantidade planejada</span>
+            <strong>{{ order.planned_quantity }}</strong>
+
+            <span>Status</span>
+            <strong>{{ order.get_status_display }}</strong>
+        </div>
+    </aside>
+    {% endif %}
+
+</div>
+
+{% endblock %}

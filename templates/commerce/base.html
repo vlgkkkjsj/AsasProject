@@ -1,0 +1,69 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}
+{{ page_title }} | AsasProject
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/commerce.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<section class="commercial-container">
+
+    <nav class="commercial-nav">
+
+        <a href="{% url 'commerce:sale_list' %}">
+            <i data-lucide="shopping-bag"></i>
+            Vendas
+        </a>
+
+        <a href="{% url 'commerce:sale_create' %}">
+            <i data-lucide="plus-circle"></i>
+            Nova venda
+        </a>
+
+        <a href="{% url 'commerce:order_list' %}">
+            <i data-lucide="package"></i>
+            Encomendas
+        </a>
+
+        <a href="{% url 'commerce:order_create' %}">
+            <i data-lucide="clipboard-plus"></i>
+            Nova encomenda
+        </a>
+
+        {% url 'finance:dashboard' as finance_url %}
+
+        {% if finance_url %}
+
+            <a href="{{ finance_url }}">
+                <i data-lucide="wallet"></i>
+                Financeiro
+            </a>
+
+        {% endif %}
+
+    </nav>
+
+    {% for message in messages %}
+
+        <div class="commercial-message {{ message.tags }}">
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+
+    {% block commercial_content %}
+    {% endblock %}
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}
+{{ product.name }} | AsasProject
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'css/catalog.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+
+    <div>
+
+        <h2>{{ product.name }}</h2>
+
+        <p>{{ product.sku }}</p>
+
+    </div>
+
+    <div class="product-actions">
+
+        <a href="{% url 'catalog:product_list' %}"
+           class="btn btn-light">
+
+            Voltar
+
+        </a>
+
+        <a href="{% url 'catalog:product_update' product.pk %}"
+           class="btn btn-primary">
+
+            <i data-lucide="pencil"></i>
+            Editar
+
+        </a>
+
+    </div>
+
+</section>
+
+<section class="detail-grid">
+
+    <article class="card">
+
+        <div class="detail-image">
+
+            {% if product.image %}
+
+                <img src="{{ product.image.url }}"
+                     alt="{{ product.name }}">
+
+            {% else %}
+
+                <i data-lucide="image"></i>
+
+            {% endif %}
+
+        </div>
+
+    </article>
+
+    <article class="card">
+
+        <h3 class="card-title">
+            Informações do produto
+        </h3>
+
+        <dl class="detail-list">
+
+            <dt>Categoria</dt>
+            <dd>{{ product.category }}</dd>
+
+            <dt>Grupo musical</dt>
+            <dd>{{ product.group|default:"Não informado" }}</dd>
+
+            <dt>Idol</dt>
+            <dd>{{ product.idol|default:"Não informado" }}</dd>
+
+            <dt>Coleção</dt>
+            <dd>{{ product.collection|default:"Não informado" }}</dd>
+
+            <dt>Produção</dt>
+            <dd>{{ product.get_production_type_display }}</dd>
+
+            <dt>Situação</dt>
+            <dd>{{ product.get_status_display }}</dd>
+
+            <dt>Sob encomenda</dt>
+            <dd>{{ product.made_to_order|yesno:"Sim,Não" }}</dd>
+
+            <dt>Descrição</dt>
+            <dd>{{ product.description|default:"Sem descrição"|linebreaksbr }}</dd>
+
+        </dl>
+
+    </article>
+
+</section>
+
+<section class="catalog-stats">
+
+    <article class="card">
+
+        <div class="stat-label">Custo unitário</div>
+
+        <div class="stat-value">
+            R$ {{ product.cost_price|floatformat:2 }}
+        </div>
+
+    </article>
+
+    <article class="card">
+
+        <div class="stat-label">Preço de venda</div>
+
+        <div class="stat-value">
+            R$ {{ product.sale_price|floatformat:2 }}
+        </div>
+
+    </article>
+
+    <article class="card">
+
+        <div class="stat-label">Ganho bruto unitário</div>
+
+        <div class="stat-value">
+            R$ {{ product.unit_profit|floatformat:2 }}
+        </div>
+
+    </article>
+
+    <article class="card">
+
+        <div class="stat-label">Margem bruta</div>
+
+        <div class="stat-value">
+            {{ product.profit_margin }}%
+        </div>
+
+    </article>
+
+</section>
+
+{% if product.is_active %}
+
+    <section class="card">
+
+        <h3 class="card-title">Situação do produto</h3>
+
+        <p class="card-description">
+            Desative produtos que não estão mais disponíveis.
+            O histórico será preservado.
+        </p>
+
+        <form method="post"
+              action="{% url 'catalog:product_deactivate' product.pk %}"
+              class="deactivate-form"
+              onsubmit="return confirm('Deseja desativar este produto?');">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="btn btn-danger">
+
+                <i data-lucide="archive"></i>
+                Desativar produto
+
+            </button>
+
+        </form>
+
+    </section>
+
+{% endif %}
+
+{% endblock %}

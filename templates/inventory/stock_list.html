@@ -1,0 +1,280 @@
+
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}Estoque | AsasProject{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/inventory.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="inventory-heading">
+    <div>
+        <span class="inventory-eyebrow">ASAS INVENTORY</span>
+        <h1>Gestão de estoque</h1>
+        <p>Controle seus produtos, movimentações e disponibilidade.</p>
+    </div>
+
+    <a href="{% url 'catalog:product_list' %}" class="btn btn-primary">
+        <i data-lucide="package"></i>
+        Catálogo de produtos
+    </a>
+</div>
+
+<div class="inventory-stats">
+
+    <div class="inventory-stat">
+        <i data-lucide="boxes"></i>
+        <span>Produtos cadastrados no estoque</span>
+        <strong>{{ stats.total_products }}</strong>
+    </div>
+
+    <div class="inventory-stat">
+        <i data-lucide="package"></i>
+        <span>Unidades físicas</span>
+        <strong>{{ stats.total_quantity }}</strong>
+    </div>
+
+    <div class="inventory-stat">
+        <i data-lucide="lock"></i>
+        <span>Unidades reservadas</span>
+        <strong>{{ stats.total_reserved }}</strong>
+    </div>
+
+    <div class="inventory-stat">
+        <i data-lucide="package-check"></i>
+        <span>Unidades disponíveis</span>
+        <strong>{{ stats.total_available }}</strong>
+    </div>
+
+    <div class="inventory-stat warning">
+        <i data-lucide="triangle-alert"></i>
+        <span>Estoque baixo</span>
+        <strong>{{ stats.low_stock }}</strong>
+    </div>
+
+    <div class="inventory-stat danger">
+        <i data-lucide="package-x"></i>
+        <span>Sem disponibilidade</span>
+        <strong>{{ stats.out_of_stock }}</strong>
+    </div>
+
+</div>
+
+<section class="inventory-card">
+
+    <form method="get" class="inventory-filters">
+
+        <div class="inventory-search">
+            <i data-lucide="search"></i>
+            <input
+                type="search"
+                name="q"
+                value="{{ search }}"
+                placeholder="Buscar produto, SKU ou localização..."
+                class="form-input"
+                aria-label="Buscar estoque"
+            >
+        </div>
+
+        <select name="status" class="form-input" aria-label="Situação">
+
+            <option value="">Todas as situações</option>
+
+            <option value="available"
+                {% if selected_status == "available" %}selected{% endif %}>
+                Disponível
+            </option>
+
+            <option value="low_stock"
+                {% if selected_status == "low_stock" %}selected{% endif %}>
+                Estoque baixo
+            </option>
+
+            <option value="out_of_stock"
+                {% if selected_status == "out_of_stock" %}selected{% endif %}>
+                Sem disponibilidade
+            </option>
+
+        </select>
+
+        <button type="submit" class="btn btn-primary">
+            Filtrar
+        </button>
+
+        <a href="{% url 'inventory:stock_list' %}" class="btn btn-light">
+            Limpar
+        </a>
+
+    </form>
+
+    <div class="inventory-table-wrapper">
+
+        <table class="inventory-table">
+
+            <thead>
+                <tr>
+                    <th>Produto</th>
+                    <th>Físico</th>
+                    <th>Reservado</th>
+                    <th>Disponível</th>
+                    <th>Mínimo</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for stock in stocks %}
+
+                <tr>
+
+                    <td>
+                        <div class="inventory-product">
+
+                            {% if stock.product.image %}
+                                <img
+                                    src="{{ stock.product.image.url }}"
+                                    alt="{{ stock.product.name }}"
+                                >
+                            {% else %}
+                                <div class="inventory-product-icon">
+                                    <i data-lucide="package"></i>
+                                </div>
+                            {% endif %}
+
+                            <div>
+                                <strong>{{ stock.product.name }}</strong>
+                                <small>{{ stock.product.sku }}</small>
+                                <small>{{ stock.product.category.name }}</small>
+                            </div>
+
+                        </div>
+                    </td>
+
+                    <td>{{ stock.quantity }}</td>
+
+                    <td>{{ stock.reserved_quantity }}</td>
+
+                    <td>
+                        <strong>{{ stock.available_quantity }}</strong>
+                    </td>
+
+                    <td>{{ stock.minimum_quantity }}</td>
+
+                    <td>
+
+                        {% if stock.is_out_of_stock %}
+
+                            <span class="inventory-badge danger">
+                                Indisponível
+                            </span>
+
+                        {% elif stock.is_low_stock %}
+
+                            <span class="inventory-badge warning">
+                                Estoque baixo
+                            </span>
+
+                        {% else %}
+
+                            <span class="inventory-badge success">
+                                Disponível
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        <div class="inventory-actions">
+
+                            <a
+                                href="{% url 'inventory:stock_detail' stock.pk %}"
+                                class="inventory-icon-button"
+                                title="Visualizar estoque"
+                                aria-label="Visualizar estoque"
+                            >
+                                <i data-lucide="eye"></i>
+                            </a>
+
+                            <a
+                                href="{% url 'inventory:stock_movement' stock.pk %}"
+                                class="inventory-icon-button"
+                                title="Movimentar estoque"
+                                aria-label="Movimentar estoque"
+                            >
+                                <i data-lucide="arrow-left-right"></i>
+                            </a>
+
+                            <a
+                                href="{% url 'inventory:stock_configuration' stock.pk %}"
+                                class="inventory-icon-button"
+                                title="Configurar estoque"
+                                aria-label="Configurar estoque"
+                            >
+                                <i data-lucide="settings"></i>
+                            </a>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7">
+
+                        <div class="inventory-empty">
+                            <i data-lucide="package-search"></i>
+                            <h3>Nenhum estoque encontrado</h3>
+                            <p>Cadastre produtos ou altere os filtros.</p>
+                        </div>
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+
+    <div class="inventory-pagination">
+
+        {% if page_obj.has_previous %}
+
+            <a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">
+                Anterior
+            </a>
+
+        {% endif %}
+
+        <span>
+            Página {{ page_obj.number }}
+            de {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+
+            <a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}">
+                Próxima
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

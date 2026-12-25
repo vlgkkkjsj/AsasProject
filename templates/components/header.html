@@ -1,0 +1,59 @@
+<header class="app-header">
+
+    <div class="header-left">
+
+        <button type="button"
+                class="icon-button mobile-menu"
+                id="menuToggle"
+                aria-label="Abrir menu"
+                aria-controls="sidebar"
+                aria-expanded="false">
+
+            <i data-lucide="menu"></i>
+
+        </button>
+
+        <div>
+            <h1>{{ page_title|default:"AsasProject" }}</h1>
+            <p>Ambiente de gestão comercial</p>
+        </div>
+
+    </div>
+
+    <div class="header-right">
+
+        <button type="button"
+                class="icon-button"
+                title="Notificações em desenvolvimento"
+                aria-label="Notificações"
+                disabled>
+
+            <i data-lucide="bell"></i>
+
+        </button>
+
+        <div class="header-divider"></div>
+
+        <div class="user-profile">
+
+            <div class="user-avatar">
+                {{ request.user.username|first|upper }}
+            </div>
+
+            <div class="user-info">
+
+                <strong>
+                    {{ request.user.get_full_name|default:request.user.username }}
+                </strong>
+
+                <small>
+                    {{ request.user.get_role_display }}
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</header>

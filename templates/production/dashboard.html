@@ -1,0 +1,124 @@
+
+{% extends "production/base.html" %}
+
+{% block production_content %}
+
+<header class="production-heading">
+    <div>
+        <span class="production-eyebrow">GESTÃO OPERACIONAL</span>
+        <h1>Central de produção</h1>
+        <p>Gerencie materiais, fabricação e custos de produção.</p>
+    </div>
+
+    <a class="btn btn-primary"
+       href="{% url 'production:order_create' %}">
+        <i data-lucide="plus"></i>
+        Nova produção
+    </a>
+</header>
+
+<div class="production-stats">
+
+    <article class="production-stat">
+        <i data-lucide="layers"></i>
+        <span>Matérias-primas</span>
+        <strong>{{ stats.materials }}</strong>
+    </article>
+
+    <article class="production-stat">
+        <i data-lucide="wallet"></i>
+        <span>Valor dos materiais</span>
+        <strong>R$ {{ stats.inventory_value|floatformat:2 }}</strong>
+    </article>
+
+    <article class="production-stat">
+        <i data-lucide="alert-triangle"></i>
+        <span>Estoque baixo</span>
+        <strong>{{ stats.low_stock }}</strong>
+    </article>
+
+    <article class="production-stat">
+        <i data-lucide="package-x"></i>
+        <span>Sem estoque</span>
+        <strong>{{ stats.out_of_stock }}</strong>
+    </article>
+
+    <article class="production-stat">
+        <i data-lucide="clipboard-list"></i>
+        <span>Fichas técnicas</span>
+        <strong>{{ stats.active_boms }}</strong>
+    </article>
+
+    <article class="production-stat">
+        <i data-lucide="clock"></i>
+        <span>Produções pendentes</span>
+        <strong>{{ stats.pending_orders }}</strong>
+    </article>
+
+    <article class="production-stat">
+        <i data-lucide="check-circle"></i>
+        <span>Produções concluídas</span>
+        <strong>{{ stats.completed_orders }}</strong>
+    </article>
+
+</div>
+
+<div class="production-grid">
+
+    <section class="production-card">
+        <div class="production-section-heading">
+            <h2>Produções recentes</h2>
+            <a href="{% url 'production:order_list' %}">
+                Ver todas
+            </a>
+        </div>
+
+        {% for order in recent_orders %}
+        <a class="production-list-item"
+           href="{% url 'production:order_detail' order.pk %}">
+            <div>
+                <strong>{{ order.product.name }}</strong>
+                <small>{{ order.code }}</small>
+            </div>
+            <span class="production-badge {{ order.status }}">
+                {{ order.get_status_display }}
+            </span>
+        </a>
+        {% empty %}
+        <div class="production-empty">
+            <i data-lucide="factory"></i>
+            <p>Nenhuma produção registrada.</p>
+        </div>
+        {% endfor %}
+    </section>
+
+    <section class="production-card">
+        <div class="production-section-heading">
+            <h2>Alertas de materiais</h2>
+            <a href="{% url 'production:material_list' %}">
+                Ver materiais
+            </a>
+        </div>
+
+        {% for material in low_stock_materials %}
+        <a class="production-list-item"
+           href="{% url 'production:material_detail' material.pk %}">
+            <div>
+                <strong>{{ material.name }}</strong>
+                <small>Mínimo: {{ material.minimum_quantity|floatformat:2 }}</small>
+            </div>
+            <span class="production-badge warning">
+                {{ material.quantity|floatformat:2 }}
+            </span>
+        </a>
+        {% empty %}
+        <div class="production-empty">
+            <i data-lucide="check-circle"></i>
+            <p>Nenhum alerta de estoque baixo.</p>
+        </div>
+        {% endfor %}
+    </section>
+
+</div>
+
+{% endblock %}

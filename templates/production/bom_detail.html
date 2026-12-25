@@ -1,0 +1,125 @@
+{% extends "production/base.html" %}
+
+{% block production_content %}
+<header class="production-heading">
+    <div>
+        <span class="production-eyebrow">FICHA TÉCNICA</span>
+        <h1>{{ bom.name }}</h1>
+        <p>{{ bom.product.name }} · {{ bom.product.sku }}</p>
+    </div>
+    <div class="production-actions">
+        <a class="btn btn-light" href="{% url 'production:bom_list' %}">
+            Voltar
+        </a>
+        <a class="btn btn-primary" href="{% url 'production:bom_update' bom.pk %}">
+            <i data-lucide="pencil"></i> Editar
+        </a>
+    </div>
+</header>
+
+{% if warning %}
+<div class="production-error">{{ warning }}</div>
+{% endif %}
+
+<div class="production-stats">
+    <article class="production-stat">
+        <span>Custo de materiais</span>
+        <strong>R$ {{ bom.material_cost|floatformat:2 }}</strong>
+    </article>
+    <article class="production-stat">
+        <span>Mão de obra</span>
+        <strong>R$ {{ bom.labor_cost|floatformat:2 }}</strong>
+    </article>
+    <article class="production-stat">
+        <span>Custos indiretos</span>
+        <strong>R$ {{ bom.overhead_cost|floatformat:2 }}</strong>
+    </article>
+    <article class="production-stat">
+        <span>Custo total por unidade</span>
+        <strong>R$ {{ bom.total_unit_cost|floatformat:2 }}</strong>
+    </article>
+    <article class="production-stat">
+        <span>Capacidade produtiva</span>
+        <strong>{{ capacity.maximum_quantity|default_if_none:"—" }}</strong>
+        <small>Unidades estimadas</small>
+    </article>
+    <article class="production-stat">
+        <span>Tempo por unidade</span>
+        <strong>{{ bom.estimated_minutes }} min</strong>
+    </article>
+</div>
+
+<section class="production-card">
+    <h2>Composição do produto</h2>
+    <div class="production-table-wrapper">
+        <table class="production-table">
+            <thead>
+                <tr>
+                    <th>Material</th>
+                    <th>Quantidade base</th>
+                    <th>Desperdício previsto</th>
+                    <th>Consumo previsto</th>
+                    <th>Custo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.material.name }}</td>
+                    <td>
+                        {{ item.quantity|floatformat:4 }}
+                        {{ item.material.get_unit_display }}
+                    </td>
+                    <td>{{ item.waste_percentage|floatformat:2 }}%</td>
+                    <td>{{ item.required_quantity|floatformat:4 }}</td>
+                    <td>R$ {{ item.total_cost|floatformat:4 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">Nenhum material cadastrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% if capacity %}
+<section class="production-card">
+    <h2>Capacidade por matéria-prima</h2>
+    <p class="production-muted">
+        Material limitante: {{ capacity.limiting_material }}
+    </p>
+
+    <div class="production-table-wrapper">
+        <table class="production-table">
+            <thead>
+                <tr>
+                    <th>Material</th>
+                    <th>Disponível</th>
+                    <th>Consumo por unidade</th>
+                    <th>Capacidade</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in capacity.materials %}
+                <tr>
+                    <td>{{ item.material_name }}</td>
+                    <td>{{ item.available_quantity|floatformat:4 }}</td>
+                    <td>{{ item.required_per_unit|floatformat:4 }}</td>
+                    <td>{{ item.capacity }} unidades</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+<section class="production-card">
+    <h2>Instruções de fabricação</h2>
+    <div class="production-notes">
+        {{ bom.instructions|default:"Nenhuma instrução cadastrada."|linebreaksbr }}
+    </div>
+</section>
+{% endblock %}

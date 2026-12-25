@@ -1,0 +1,36 @@
+
+{% for hidden in form.hidden_fields %}
+    {{ hidden }}
+    {{ hidden.errors }}
+{% endfor %}
+
+{% if form.non_field_errors %}
+<div class="production-error">
+    {{ form.non_field_errors }}
+</div>
+{% endif %}
+
+{% for field in form.visible_fields %}
+<div class="production-field">
+
+    <label for="{{ field.id_for_label }}">
+        {{ field.label }}
+        {% if field.field.required %}
+            <span class="required">*</span>
+        {% endif %}
+    </label>
+
+    {{ field }}
+
+    {% if field.help_text %}
+        <small>{{ field.help_text }}</small>
+    {% endif %}
+
+    {% for error in field.errors %}
+        <span class="production-field-error">
+            {{ error }}
+        </span>
+    {% endfor %}
+
+</div>
+{% endfor %}

@@ -1,0 +1,149 @@
+{% extends "commerce/base.html" %}
+
+{% block commercial_content %}
+
+<header class="commercial-heading">
+
+    <div>
+
+        <small>ASAS COMERCIAL</small>
+
+        <h2>Encomendas</h2>
+
+        <p>Acompanhe os pedidos personalizados.</p>
+
+    </div>
+
+    <a href="{% url 'commerce:order_create' %}"
+       class="commercial-button primary">
+
+        Nova encomenda
+
+    </a>
+
+</header>
+
+<section class="commercial-card">
+
+    <form method="get"
+          class="commercial-filters">
+
+        <input type="search"
+               name="q"
+               value="{{ search }}"
+               placeholder="Buscar encomenda"
+               class="form-input">
+
+        <button class="commercial-button primary">
+            Buscar
+        </button>
+
+    </form>
+
+    <div class="commercial-table-wrapper">
+
+        <table class="commercial-table">
+
+            <thead>
+
+                <tr>
+                    <th>Código</th>
+                    <th>Nome</th>
+                    <th>Entrega</th>
+                    <th>Situação</th>
+                    <th>Total</th>
+                    <th>Ações</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for order in orders %}
+
+                <tr>
+
+                    <td>{{ order.code }}</td>
+
+                    <td>{{ order.customer_name }}</td>
+
+                    <td>
+
+                        {{ order.delivery_date|date:"d/m/Y"|default:"A combinar" }}
+
+                        {% if order.is_overdue %}
+
+                            <span class="commercial-status cancelled">
+                                Atrasada
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>{{ order.get_status_display }}</td>
+
+                    <td>R$ {{ order.total_amount|floatformat:2 }}</td>
+
+                    <td>
+
+                        {% if order.sale_id %}
+
+                        <a class="commercial-button"
+                           href="{% url 'commerce:sale_detail' order.sale_id %}">
+
+                            Abrir
+
+                        </a>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6">
+                        Nenhuma encomenda encontrada.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="commercial-actions">
+
+        {% if orders.has_previous %}
+
+        <a class="commercial-button"
+           href="?page={{ orders.previous_page_number }}&q={{ search|urlencode }}">
+
+            Anterior
+
+        </a>
+
+        {% endif %}
+
+        {% if orders.has_next %}
+
+        <a class="commercial-button"
+           href="?page={{ orders.next_page_number }}&q={{ search|urlencode }}">
+
+            Próxima
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

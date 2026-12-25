@@ -1,0 +1,203 @@
+{% extends "commerce/base.html" %}
+
+{% block commercial_content %}
+
+<header class="commercial-heading">
+
+    <div>
+
+        <small>ASAS COMERCIAL</small>
+
+        <h2>Gestão de vendas</h2>
+
+        <p>Acompanhe as movimentações da loja.</p>
+
+    </div>
+
+    <a class="commercial-button primary"
+       href="{% url 'commerce:sale_create' %}">
+
+        + Nova venda
+
+    </a>
+
+</header>
+
+<div class="commercial-metrics">
+
+    <article>
+
+        <small>Vendas de hoje</small>
+
+        <strong>{{ stats.sales_today }}</strong>
+
+    </article>
+
+    <article>
+
+        <small>Faturamento bruto</small>
+
+        <strong>
+            R$ {{ stats.revenue_today|floatformat:2 }}
+        </strong>
+
+    </article>
+
+    <article>
+
+        <small>Vendas pendentes</small>
+
+        <strong>{{ stats.pending_sales }}</strong>
+
+    </article>
+
+    <article>
+
+        <small>Encomendas abertas</small>
+
+        <strong>{{ stats.pending_orders }}</strong>
+
+    </article>
+
+</div>
+
+<section class="commercial-card">
+
+    <form method="get"
+          class="commercial-filters">
+
+        <input type="search"
+               name="q"
+               class="form-input"
+               placeholder="Buscar venda ou produto"
+               value="{{ search }}">
+
+        <select name="status"
+                class="form-input">
+
+            <option value="">
+                Todas as situações
+            </option>
+
+            {% for value, label in statuses %}
+
+                <option value="{{ value }}"
+                    {% if selected_status == value %}
+                        selected
+                    {% endif %}>
+
+                    {{ label }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button class="commercial-button primary">
+            Filtrar
+        </button>
+
+    </form>
+
+    <div class="commercial-table-wrapper">
+
+        <table class="commercial-table">
+
+            <thead>
+
+                <tr>
+                    <th>Identificador</th>
+                    <th>Canal</th>
+                    <th>Situação</th>
+                    <th>Valor</th>
+                    <th>Data</th>
+                    <th>Ações</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for sale in sales %}
+
+                    <tr>
+
+                        <td>{{ sale.code }}</td>
+
+                        <td>
+                            {{ sale.get_channel_display }}
+                        </td>
+
+                        <td>
+
+                            <span class="commercial-status {{ sale.status }}">
+
+                                {{ sale.get_status_display }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+                            R$ {{ sale.total_amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            {{ sale.created_at|date:"d/m/Y H:i" }}
+                        </td>
+
+                        <td>
+
+                            <a class="commercial-button"
+                               href="{% url 'commerce:sale_detail' sale.pk %}">
+
+                                Abrir
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="6">
+                            Nenhuma venda encontrada.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="commercial-actions">
+
+        {% if sales.has_previous %}
+
+            <a class="commercial-button"
+               href="?page={{ sales.previous_page_number }}&q={{ search|urlencode }}&status={{ selected_status|urlencode }}">
+                Anterior
+            </a>
+
+        {% endif %}
+
+        {% if sales.has_next %}
+
+            <a class="commercial-button"
+               href="?page={{ sales.next_page_number }}&q={{ search|urlencode }}&status={{ selected_status|urlencode }}">
+                Próxima
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

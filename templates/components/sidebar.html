@@ -1,0 +1,219 @@
+<aside class="sidebar" id="sidebar" data-asas-menu>
+    <div class="sidebar-brand">
+
+        <div class="brand-icon">🦋</div>
+
+        <div class="brand-text">
+            <h2>AsasProject</h2>
+            <span>Business Intelligence</span>
+        </div>
+
+    </div>
+
+    <div class="workspace">
+
+        <div class="workspace-avatar">AP</div>
+
+        <div>
+            <strong>Asas de Papel</strong>
+            <small>Ambiente de gestão</small>
+        </div>
+
+    </div>
+
+    <nav class="sidebar-nav">
+
+        <div class="nav-section">
+
+            <span class="nav-label">PRINCIPAL</span>
+
+            <a href="{% url 'core:dashboard' %}"
+               class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+
+            </a>
+
+        </div>
+
+        <div class="nav-section">
+
+            <span class="nav-label">OPERAÇÕES</span>
+
+            {% if request.user.is_superuser or request.user.role == "owner" or request.user.role == "manager" %}
+                    
+                <a href="{% url 'catalog:product_list' %}"
+                   class="nav-link {% if active_page == 'catalog' %}active{% endif %}">
+                    
+                    <i data-lucide="shopping-bag"></i>
+                    <span>Produtos</span>
+                    
+                </a>
+            
+            {% endif %}
+
+            {% if request.user.is_superuser or request.user.role == "owner" or request.user.role == "manager" %}
+                        
+            <a
+                href="{% url 'inventory:stock_list' %}"
+                class="nav-link {% if active_page == 'inventory' %}active{% endif %}"
+            >
+                <i data-lucide="boxes"></i>
+                <span>Estoque</span>
+            </a>
+            
+            {% endif %}
+
+
+            {% if request.user.is_superuser or request.user.role == "owner" or request.user.role == "manager" %}
+            <a href="{% url 'production:dashboard' %}"
+               class="nav-link {% if active_page == 'production' %}active{% endif %}">
+                <i data-lucide="factory"></i>
+                <span>Produção</span>
+            </a>
+            {% endif %}
+
+
+            <a href="{% url 'commerce:sale_list' %}"
+               class="nav-link {% if active_page == 'commerce' and 'order' not in request.resolver_match.url_name %}active{% endif %}">
+
+                <i data-lucide="shopping-cart"></i>
+                <span>PDV</span>
+
+            </a>
+
+            <a href="{% url 'commerce:order_list' %}"
+               class="nav-link {% if active_page == 'commerce' and 'order' in request.resolver_match.url_name %}active{% endif %}">
+
+                <i data-lucide="clipboard-list"></i>
+                <span>Encomendas</span>
+
+            </a>
+
+        </div>
+
+        <div class="nav-section">
+
+            <span class="nav-label">GESTÃO</span>
+
+            {% if request.user.is_superuser or request.user.role == "owner" or request.user.role == "manager" %}
+
+                <a href="{% url 'finance:dashboard' %}"
+                   class="nav-link {% if active_page == 'finance' %}active{% endif %}">
+
+                    <i data-lucide="wallet"></i>
+                    <span>Financeiro</span>
+
+                </a>
+
+            {% endif %}
+
+            <button class="nav-link" disabled>
+                <i data-lucide="users"></i>
+                <span>CRM</span>
+            </button>
+
+            <button class="nav-link" disabled>
+                <i data-lucide="chart-no-axes-combined"></i>
+                <span>Relatórios</span>
+            </button>
+
+        </div>
+
+        <div class="nav-section">
+
+            <span class="nav-label">INTELIGÊNCIA</span>
+
+            <button class="nav-link" disabled>
+                <i data-lucide="radar"></i>
+                <span>Radar de Feiras</span>
+            </button>
+
+            <button class="nav-link" disabled>
+                <i data-lucide="instagram"></i>
+                <span>Instagram</span>
+            </button>
+
+            <button class="nav-link" disabled>
+                <i data-lucide="megaphone"></i>
+                <span>Marketing</span>
+            </button>
+
+            <button class="nav-link" disabled>
+                <i data-lucide="trending-up"></i>
+                <span>Mercado</span>
+            </button>
+
+        {% if request.user.is_superuser or request.user.role == "owner" or request.user.role == "manager" %}
+
+            <a
+                href="{% url 'intelligence:assistant' %}"
+                class="nav-link ai-link {% if active_page == 'intelligence' %}active{% endif %}"
+            >
+
+                <i data-lucide="brain"></i>
+
+                <span>Asas AI Manager</span>
+
+            </a>
+        
+        {% endif %}
+
+        </div>
+
+        <div class="nav-section">
+
+            <span class="nav-label">SISTEMA</span>
+            {% if request.user.is_superuser or request.user.role == "owner" or request.user.role == "manager" %}
+
+            <a
+                href="{% url 'core:guide' %}"
+                class="nav-link {% if active_page == 'guide' %}active{% endif %}"
+            >
+
+                <i data-lucide="circle-help"></i>
+
+                <span>Primeiros passos</span>
+
+            </a>
+
+            {% endif %}
+
+            {% if request.user.is_staff %}
+
+                <a href="{% url 'admin:index' %}"
+                   class="nav-link">
+
+                    <i data-lucide="settings"></i>
+                    <span>Administração</span>
+
+                </a>
+
+            {% endif %}
+
+            <form method="post"
+                  action="{% url 'accounts:logout' %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="nav-link logout-link">
+
+                    <i data-lucide="log-out"></i>
+                    <span>Sair</span>
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </nav>
+
+    <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        Ambiente de desenvolvimento
+    </div>
+
+</aside>

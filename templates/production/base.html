@@ -1,0 +1,42 @@
+
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/production.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="production-container">
+
+    <nav class="production-nav">
+        <a href="{% url 'production:dashboard' %}">
+            <i data-lucide="layout-dashboard"></i>
+            Visão geral
+        </a>
+
+        <a href="{% url 'production:material_list' %}">
+            <i data-lucide="layers"></i>
+            Matérias-primas
+        </a>
+
+        <a href="{% url 'production:bom_list' %}">
+            <i data-lucide="clipboard-list"></i>
+            Fichas técnicas
+        </a>
+
+        <a href="{% url 'production:order_list' %}">
+            <i data-lucide="factory"></i>
+            Ordens de produção
+        </a>
+    </nav>
+
+    {% block production_content %}
+    {% endblock %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/production.js' %}" defer></script>
+{% endblock %}

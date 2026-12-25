@@ -1,0 +1,267 @@
+
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}{{ stock.product.name }} | Estoque{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/inventory.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="inventory-heading">
+
+    <div>
+        <span class="inventory-eyebrow">CONTROLE DE ESTOQUE</span>
+        <h1>{{ stock.product.name }}</h1>
+        <p>SKU: {{ stock.product.sku }}</p>
+    </div>
+
+    <a href="{% url 'inventory:stock_list' %}" class="btn btn-light">
+        <i data-lucide="arrow-left"></i>
+        Voltar
+    </a>
+
+</div>
+
+<div class="inventory-stats">
+
+    <div class="inventory-stat">
+        <i data-lucide="package"></i>
+        <span>Estoque físico</span>
+        <strong>{{ stock.quantity }}</strong>
+    </div>
+
+    <div class="inventory-stat">
+        <i data-lucide="lock"></i>
+        <span>Reservado</span>
+        <strong>{{ stock.reserved_quantity }}</strong>
+    </div>
+
+    <div class="inventory-stat">
+        <i data-lucide="package-check"></i>
+        <span>Disponível</span>
+        <strong>{{ stock.available_quantity }}</strong>
+    </div>
+
+    <div class="inventory-stat">
+        <i data-lucide="shield-alert"></i>
+        <span>Estoque mínimo</span>
+        <strong>{{ stock.minimum_quantity }}</strong>
+    </div>
+
+</div>
+
+<section class="inventory-card inventory-information">
+
+    <div>
+
+        <h2>Informações do estoque</h2>
+
+        <div class="inventory-info-grid">
+
+            <div>
+                <span>Categoria</span>
+                <strong>{{ stock.product.category.name }}</strong>
+            </div>
+
+            <div>
+                <span>Localização</span>
+                <strong>{{ stock.location|default:"Não definida" }}</strong>
+            </div>
+
+            <div>
+                <span>Última atualização</span>
+                <strong>{{ stock.updated_at|date:"d/m/Y H:i" }}</strong>
+            </div>
+
+            <div>
+                <span>Situação</span>
+
+                {% if stock.is_out_of_stock %}
+
+                    <span class="inventory-badge danger">
+                        Indisponível
+                    </span>
+
+                {% elif stock.is_low_stock %}
+
+                    <span class="inventory-badge warning">
+                        Estoque baixo
+                    </span>
+
+                {% else %}
+
+                    <span class="inventory-badge success">
+                        Disponível
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="inventory-operation-buttons">
+
+        <a
+            href="{% url 'inventory:stock_movement' stock.pk %}"
+            class="btn btn-primary"
+        >
+            <i data-lucide="arrow-left-right"></i>
+            Nova movimentação
+        </a>
+
+        <a
+            href="{% url 'inventory:stock_adjustment' stock.pk %}"
+            class="btn btn-light"
+        >
+            <i data-lucide="clipboard-check"></i>
+            Ajustar estoque
+        </a>
+
+        <a
+            href="{% url 'inventory:stock_configuration' stock.pk %}"
+            class="btn btn-light"
+        >
+            <i data-lucide="settings"></i>
+            Configurar
+        </a>
+
+    </div>
+
+</section>
+
+<section class="inventory-card">
+
+    <div class="inventory-section-heading">
+
+        <div>
+            <h2>Histórico de movimentações</h2>
+            <p>Rastreabilidade das operações realizadas neste produto.</p>
+        </div>
+
+        <i data-lucide="history"></i>
+
+    </div>
+
+    <div class="inventory-table-wrapper">
+
+        <table class="inventory-table">
+
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Operação</th>
+                    <th>Quantidade</th>
+                    <th>Saldo físico</th>
+                    <th>Reservado</th>
+                    <th>Origem</th>
+                    <th>Responsável</th>
+                    <th>Motivo</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for movement in movements %}
+
+                <tr>
+
+                    <td>
+                        {{ movement.created_at|date:"d/m/Y H:i" }}
+                    </td>
+
+                    <td>
+
+                        <span class="inventory-badge movement-{{ movement.movement_type }}">
+                            {{ movement.get_movement_type_display }}
+                        </span>
+
+                    </td>
+
+                    <td>{{ movement.quantity }}</td>
+
+                    <td>
+                        {{ movement.quantity_before }}
+                        →
+                        {{ movement.quantity_after }}
+                    </td>
+
+                    <td>
+                        {{ movement.reserved_before }}
+                        →
+                        {{ movement.reserved_after }}
+                    </td>
+
+                    <td>
+                        {{ movement.get_source_display }}
+
+                        {% if movement.reference %}
+                            <small>{{ movement.reference }}</small>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ movement.performed_by|default:"Sistema" }}
+                    </td>
+
+                    <td>
+                        {{ movement.reason|default:"—" }}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="8">
+
+                        <div class="inventory-empty">
+                            <i data-lucide="history"></i>
+                            <h3>Nenhuma movimentação</h3>
+                            <p>As operações realizadas aparecerão aqui.</p>
+                        </div>
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+
+    <div class="inventory-pagination">
+
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}">
+                Anterior
+            </a>
+        {% endif %}
+
+        <span>
+            Página {{ page_obj.number }}
+            de {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">
+                Próxima
+            </a>
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

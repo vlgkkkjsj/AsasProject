@@ -1,0 +1,162 @@
+
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}{{ form_title }} | AsasProject{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/inventory.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="inventory-heading">
+
+    <div>
+        <span class="inventory-eyebrow">ASAS INVENTORY</span>
+        <h1>{{ form_title }}</h1>
+        <p>{{ stock.product.name }} — {{ stock.product.sku }}</p>
+    </div>
+
+    <a
+        href="{% url 'inventory:stock_detail' stock.pk %}"
+        class="btn btn-light"
+    >
+        <i data-lucide="arrow-left"></i>
+        Voltar
+    </a>
+
+</div>
+
+<div class="inventory-form-layout">
+
+    <section class="inventory-card">
+
+        <form method="post" class="inventory-form">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+
+                <div class="inventory-form-error" role="alert">
+
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+            {% for field in form %}
+
+                <div class="inventory-form-group">
+
+                    <label for="{{ field.id_for_label }}">
+
+                        {{ field.label }}
+
+                        {% if field.field.required %}
+                            <span class="inventory-required">*</span>
+                        {% endif %}
+
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small>{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <span class="inventory-field-error">
+                            {{ error }}
+                        </span>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            <div class="inventory-form-actions">
+
+                <a
+                    href="{% url 'inventory:stock_detail' stock.pk %}"
+                    class="btn btn-light"
+                >
+                    Cancelar
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    <i data-lucide="check"></i>
+                    {{ submit_label }}
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <aside class="inventory-card inventory-form-summary">
+
+        <div class="inventory-section-heading">
+            <h2>Saldo atual</h2>
+            <i data-lucide="package"></i>
+        </div>
+
+        <div class="inventory-summary-product">
+
+            {% if stock.product.image %}
+
+                <img
+                    src="{{ stock.product.image.url }}"
+                    alt="{{ stock.product.name }}"
+                >
+
+            {% else %}
+
+                <div class="inventory-product-icon">
+                    <i data-lucide="package"></i>
+                </div>
+
+            {% endif %}
+
+            <strong>{{ stock.product.name }}</strong>
+            <small>{{ stock.product.sku }}</small>
+
+        </div>
+
+        <div class="inventory-summary-row">
+            <span>Estoque físico</span>
+            <strong>{{ stock.quantity }}</strong>
+        </div>
+
+        <div class="inventory-summary-row">
+            <span>Reservado</span>
+            <strong>{{ stock.reserved_quantity }}</strong>
+        </div>
+
+        <div class="inventory-summary-row highlight">
+            <span>Disponível</span>
+            <strong>{{ stock.available_quantity }}</strong>
+        </div>
+
+        <div class="inventory-summary-row">
+            <span>Estoque mínimo</span>
+            <strong>{{ stock.minimum_quantity }}</strong>
+        </div>
+
+        <div class="inventory-notice">
+            <i data-lucide="shield-check"></i>
+            <p>
+                As movimentações são validadas pelo sistema
+                e registradas no histórico de estoque.
+            </p>
+        </div>
+
+    </aside>
+
+</div>
+
+{% endblock %}

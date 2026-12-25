@@ -1,0 +1,131 @@
+{% load static %}
+
+{% if request.user.is_authenticated %}
+
+<nav id="asas-dock" aria-label="Atalhos da loja">
+
+    <a href="{% url 'core:dashboard' %}">
+
+        <i data-lucide="house"></i>
+
+        Início
+
+    </a>
+
+    {% if request.user.role == "owner" or request.user.role == "manager" or request.user.is_superuser %}
+
+        <a href="{% url 'inventory:stock_list' %}">
+
+            <i data-lucide="package"></i>
+
+            Estoque
+
+        </a>
+
+    {% endif %}
+
+    <a
+        class="asas-sell"
+        href="{% url 'commerce:sale_create' %}"
+        aria-label="Nova venda"
+    >
+
+        <i data-lucide="plus"></i>
+
+        Vender
+
+    </a>
+
+    <a href="{% url 'commerce:sale_list' %}">
+
+        <i data-lucide="receipt-text"></i>
+
+        Vendas
+
+    </a>
+
+    <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls="asas-menu"
+    >
+
+        <i data-lucide="menu"></i>
+
+        Mais
+
+    </button>
+
+</nav>
+
+<dialog id="asas-menu" aria-labelledby="asas-title">
+
+    <div class="asas-cap">
+
+        <strong id="asas-title">
+            Asas de Papel
+        </strong>
+
+        <button
+            type="button"
+            aria-label="Fechar menu"
+            autofocus
+        >
+            ×
+        </button>
+
+    </div>
+
+    <div class="asas-links">
+
+        {% if request.user.role == "owner" or request.user.role == "manager" or request.user.is_superuser %}
+
+            <a href="{% url 'intelligence:assistant' %}">
+                Asas AI Manager
+            </a>
+
+            <a href="{% url 'catalog:product_list' %}">
+                Catálogo
+            </a>
+
+            <a href="{% url 'production:dashboard' %}">
+                Produção
+            </a>
+
+            <a href="{% url 'finance:dashboard' %}">
+                Financeiro
+            </a>
+
+            <a href="{% url 'core:guide' %}">
+                Primeiros passos
+            </a>
+
+        {% endif %}
+
+        <a href="{% url 'commerce:order_list' %}">
+            Encomendas
+        </a>
+
+        <form
+            method="post"
+            action="{% url 'accounts:logout' %}"
+        >
+
+            {% csrf_token %}
+
+            <button type="submit">
+                Sair
+            </button>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+{% endif %}
+
+<script
+    src="{% static 'js/asas-mobile.js' %}"
+    defer
+></script>

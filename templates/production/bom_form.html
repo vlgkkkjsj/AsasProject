@@ -1,0 +1,70 @@
+{% extends "production/base.html" %}
+
+{% block production_content %}
+<header class="production-heading">
+    <div>
+        <span class="production-eyebrow">ENGENHARIA DE PRODUTO</span>
+        <h1>{% if bom %}Editar{% else %}Nova{% endif %} ficha técnica</h1>
+        <p>Defina os materiais e custos necessários para fabricar o produto.</p>
+    </div>
+    <a class="btn btn-light" href="{% url 'production:bom_list' %}">
+        Voltar
+    </a>
+</header>
+
+<form method="post" class="production-container">
+    {% csrf_token %}
+
+    <section class="production-card">
+        <h2>Informações gerais</h2>
+        <div class="production-form-grid">
+            {% include "production/components/fields.html" %}
+        </div>
+    </section>
+
+    <section class="production-card">
+        <div class="production-section-heading">
+            <div>
+                <h2>Composição de materiais</h2>
+                <p class="production-muted">Quantidade necessária por unidade.</p>
+            </div>
+            <button type="button" class="btn btn-light" id="add-material">
+                <i data-lucide="plus"></i> Adicionar material
+            </button>
+        </div>
+
+        {{ formset.management_form }}
+
+        {% if formset.non_form_errors %}
+        <div class="production-error">{{ formset.non_form_errors }}</div>
+        {% endif %}
+
+        <div id="material-formset">
+            {% for item_form in formset %}
+            <div class="production-material-row">
+                <div class="production-form-grid">
+                    {% include "production/components/fields.html" with form=item_form %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <template id="empty-material-form">
+            <div class="production-material-row">
+                <div class="production-form-grid">
+                    {% include "production/components/fields.html" with form=formset.empty_form %}
+                </div>
+            </div>
+        </template>
+    </section>
+
+    <div class="production-actions">
+        <a class="btn btn-light" href="{% url 'production:bom_list' %}">
+            Cancelar
+        </a>
+        <button type="submit" class="btn btn-primary">
+            <i data-lucide="save"></i> Salvar ficha técnica
+        </button>
+    </div>
+</form>
+{% endblock %}

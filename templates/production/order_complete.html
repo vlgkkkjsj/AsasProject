@@ -1,0 +1,74 @@
+{% extends "production/base.html" %}
+
+{% block production_content %}
+<header class="production-heading">
+    <div>
+        <span class="production-eyebrow">{{ order.code }}</span>
+        <h1>Concluir produção</h1>
+        <p>{{ order.product.name }} · {{ order.planned_quantity }} unidades planejadas</p>
+    </div>
+    <a class="btn btn-light" href="{% url 'production:order_detail' order.pk %}">
+        Voltar
+    </a>
+</header>
+
+<div class="production-notice">
+    <i data-lucide="info"></i>
+    <div>
+        <strong>Confirme os dados reais da fabricação.</strong>
+        <p>A conclusão descontará as matérias-primas consumidas e adicionará
+        as unidades aprovadas ao estoque de produtos.</p>
+        <p>Em produções parciais, ajuste as quantidades consumidas.
+        O desperdício deve estar incluído no consumo total.</p>
+    </div>
+</div>
+
+<form method="post" class="production-container">
+    {% csrf_token %}
+
+    <section class="production-card">
+        <h2>Resultado da fabricação</h2>
+        <div class="production-form-grid">
+            {% include "production/components/fields.html" %}
+        </div>
+        <p class="production-muted">
+            Custos de mão de obra e custos indiretos em branco
+            utilizarão os valores calculados pelo serviço de produção.
+        </p>
+    </section>
+
+    <section class="production-card">
+        <h2>Consumo real de matérias-primas</h2>
+
+        {{ formset.management_form }}
+
+        {% if formset.non_form_errors %}
+        <div class="production-error">{{ formset.non_form_errors }}</div>
+        {% endif %}
+
+        {% for consumption, item_form in consumption_rows %}
+        <div class="production-material-row">
+            <h3>{{ consumption.material.name }}</h3>
+            <p class="production-muted">
+                Consumo planejado:
+                {{ consumption.planned_quantity|floatformat:4 }}
+                {{ consumption.material.get_unit_display }}
+            </p>
+            <div class="production-form-grid">
+                {% include "production/components/fields.html" with form=item_form %}
+            </div>
+        </div>
+        {% endfor %}
+    </section>
+
+    <div class="production-actions">
+        <a class="btn btn-light" href="{% url 'production:order_detail' order.pk %}">
+            Voltar
+        </a>
+        <button class="btn btn-primary" type="submit"
+                data-confirm="Confirmar a conclusão e movimentar os estoques?">
+            <i data-lucide="check-circle"></i> Confirmar conclusão
+        </button>
+    </div>
+</form>
+{% endblock %}

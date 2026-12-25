@@ -1,0 +1,145 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}
+Primeiros passos | AsasProject
+{% endblock %}
+
+{% block content %}
+
+<section class="welcome-banner">
+
+    <div>
+
+        <h2>Bem-vindas ao Asas de Papel!</h2>
+
+        <p>
+            Seu caderno de gestão,
+            agora no celular.
+        </p>
+
+    </div>
+
+</section>
+
+<div style="
+    display: grid;
+    gap: 16px;
+    max-width: 850px;
+    margin: auto;
+">
+
+    <article class="card">
+
+        <h3>1. Cadastrem os produtos</h3>
+
+        <p>
+            Informem o nome, categoria,
+            preço e fotografia de cada produto.
+        </p>
+
+        <a
+            class="btn btn-primary"
+            href="{% url 'catalog:product_list' %}"
+        >
+            Abrir catálogo
+        </a>
+
+    </article>
+
+    <article class="card">
+
+        <h3>2. Organizem o estoque</h3>
+
+        <p>
+            Registrem as unidades disponíveis.
+            As reservas serão descontadas
+            da quantidade disponível para venda.
+        </p>
+
+        <a
+            class="btn btn-primary"
+            href="{% url 'inventory:stock_list' %}"
+        >
+            Abrir estoque
+        </a>
+
+    </article>
+
+    <article class="card">
+
+        <h3>3. Registrem as vendas</h3>
+
+        <p>
+            Selecionem os produtos,
+            informem as quantidades
+            e confirmem o pagamento.
+        </p>
+
+        <a
+            class="btn btn-primary"
+            href="{% url 'commerce:sale_create' %}"
+        >
+            Nova venda
+        </a>
+
+    </article>
+
+    <article class="card">
+
+        <h3>4. Gerenciem as encomendas</h3>
+
+        <p>
+            Acompanhem pedidos personalizados
+            e suas etapas até a entrega.
+        </p>
+
+        <a
+            class="btn btn-primary"
+            href="{% url 'commerce:order_list' %}"
+        >
+            Encomendas
+        </a>
+
+    </article>
+
+    <article class="card">
+
+        <h3>5. Acompanhem as finanças</h3>
+
+        <p>
+            Registrem despesas de materiais,
+            transporte e participação em feiras.
+            Consultem as receitas da loja.
+        </p>
+
+        <a
+            class="btn btn-primary"
+            href="{% url 'finance:dashboard' %}"
+        >
+            Financeiro
+        </a>
+
+    </article>
+
+    <article class="card">
+
+        <h3>6. Conheçam a Asas AI</h3>
+
+        <p>
+            Peçam sugestões para divulgação,
+            organização, produção e novas
+            oportunidades comerciais.
+        </p>
+
+        <a
+            class="btn btn-primary"
+            href="{% url 'intelligence:assistant' %}"
+        >
+            Conversar com a Asas
+        </a>
+
+    </article>
+
+</div>
+
+{% endblock %}

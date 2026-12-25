@@ -1,0 +1,1615 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}
+Início | Asas de Papel
+{% endblock %}
+
+{% block content %}
+
+{% url 'commerce:sale_create' as sale %}
+{% url 'commerce:sale_list' as sales %}
+{% url 'commerce:order_create' as order %}
+{% url 'commerce:order_list' as orders %}
+{% url 'inventory:stock_list' as stock %}
+{% url 'finance:expense_create' as expense %}
+{% url 'finance:dashboard' as finance %}
+{% url 'production:dashboard' as prod %}
+{% url 'production:production_dashboard' as prod2 %}
+{% url 'catalog:product_list' as catalog %}
+{% url 'intelligence:assistant' as ai %}
+
+<style>
+
+/* =========================================
+   ASAS DASHBOARD
+========================================= */
+
+#asas {
+    --ink: #2e183f;
+    --muted: #735f80;
+    --violet: #7431a4;
+    --line: #efe5f4;
+
+    max-width: 1160px;
+    margin: auto;
+    color: var(--ink);
+
+    font: 500 15px/1.45 "Nunito Sans",
+          system-ui, sans-serif;
+
+    display: grid;
+    gap: 16px;
+}
+
+#asas * {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+#asas :is(h2, h3, p) {
+    margin: 0;
+    color: inherit;
+}
+
+#asas a {
+    color: var(--violet);
+    text-decoration: none;
+    font-weight: 750;
+}
+
+#asas :is(a, summary):focus-visible {
+    outline: 3px solid #d786fc;
+    outline-offset: 3px;
+}
+
+#asas :is(.bar, .row, .go, h3) {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+#asas .bar,
+#asas .row {
+    justify-content: space-between;
+}
+
+#asas .bar h3 {
+    margin: 0;
+}
+
+#asas .hero :is(h2, strong),
+#asas .tile {
+    overflow-wrap: anywhere;
+}
+
+/* BUTTONS */
+
+#asas .go {
+    border-radius: 15px;
+    padding: 10px 15px;
+
+    background: white;
+    min-height: 46px;
+
+    justify-content: center;
+
+    font-size: 14px;
+    transition: filter .2s;
+}
+
+#asas .go:hover {
+    filter: brightness(.96);
+}
+
+#asas :is(.go, h3) svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+}
+
+#asas small {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* WELCOME BANNER */
+
+#asas .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    border-radius: 26px;
+    color: white;
+    padding: 26px;
+
+    background:
+        radial-gradient(
+            ellipse at 95% 20%,
+            #aa61d1,
+            transparent 62%
+        ),
+        linear-gradient(
+            115deg,
+            #43166a,
+            #7830a3
+        );
+
+    box-shadow: 0 10px 24px #59247324;
+}
+
+#asas .wing {
+    position: absolute;
+    width: 42%;
+    height: 96%;
+    right: 0;
+    top: 0;
+    z-index: -1;
+}
+
+#asas .hero h2 {
+    font-size: clamp(23px, 4vw, 34px);
+    line-height: 1.2;
+    letter-spacing: -.7px;
+    max-width: 70%;
+    margin: 6px 0 20px;
+}
+
+#asas .hero small {
+    color: #f7ddff;
+    font-weight: 650;
+}
+
+#asas .hero strong {
+    font-size: clamp(27px, 5vw, 40px);
+    letter-spacing: -1px;
+    display: block;
+    max-width: 77%;
+    line-height: 1.22;
+}
+
+/* DASHBOARD GRID */
+
+#asas .tiles,
+#asas nav,
+#asas .cols {
+    display: grid;
+    gap: 12px;
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+}
+
+#asas nav {
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+}
+
+#asas .cols {
+    grid-template-columns: 1.25fr 1fr;
+    align-items: start;
+    gap: 16px;
+}
+
+#asas :is(article, .tile) {
+    background: #fffdff;
+
+    border: 1px solid #ffffffab;
+    border-radius: 21px;
+
+    padding: 20px;
+
+    box-shadow: 0 5px 18px #67258b0b;
+}
+
+/* METRICS */
+
+#asas .tile strong {
+    display: block;
+    font-size: 25px;
+    margin-top: 6px;
+}
+
+#asas .tile svg {
+    background: #f0ddfe;
+    color: #7638a2;
+
+    width: 36px;
+    height: 36px;
+
+    padding: 8px;
+    border-radius: 12px;
+}
+
+#asas .tile:nth-child(2) svg {
+    background: #d8f5ed;
+    color: #14745d;
+}
+
+#asas .tile:nth-child(3) svg {
+    background: #ffe5d5;
+    color: #ad4d27;
+}
+
+#asas .primary {
+    background: #612388;
+    color: white;
+}
+
+#asas h3 {
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 13px;
+}
+
+#asas h3 svg {
+    color: var(--violet);
+}
+
+/* INFORMATION ROWS */
+
+#asas .row {
+    border-top: 1px solid var(--line);
+    padding: 12px 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+#asas .row b {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+#asas .late {
+    color: #b22450;
+}
+
+#asas .soft {
+    background: #f3e7fc;
+    margin-top: 10px;
+}
+
+/* ARTIFICIAL INTELLIGENCE */
+
+#asas .smart {
+    background: linear-gradient(
+        120deg,
+        #37154f,
+        #68298e
+    );
+
+    color: white;
+}
+
+#asas .smart h3 svg {
+    color: #edbaff;
+}
+
+#asas .smart small {
+    color: #f0dcff;
+}
+
+/* HELP AND CONTENT */
+
+#asas .stack {
+    display: grid;
+    gap: 16px;
+}
+
+#asas summary {
+    padding: 13px 0;
+    cursor: pointer;
+    font-weight: 750;
+    color: var(--violet);
+}
+
+#asas details + details {
+    border-top: 1px solid var(--line);
+}
+
+#asas details p {
+    line-height: 1.65;
+    margin-bottom: 14px;
+}
+
+/* CHART */
+
+#asas .key {
+    display: flex;
+    gap: 16px;
+
+    color: var(--muted);
+    font-size: 13px;
+    margin: 8px 0;
+}
+
+#asas .key span::before {
+    display: inline-block;
+    content: "";
+
+    width: 9px;
+    height: 9px;
+
+    border-radius: 50%;
+    background: #8135bc;
+    margin-right: 5px;
+}
+
+#asas .key span + span::before {
+    background: #dd5f7e;
+}
+
+#asas #plot svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* MOBILE */
+
+@media (max-width: 760px) {
+
+    #asas .cols {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #asas .stack {
+        display: contents;
+    }
+
+    #asas .stack:first-child article:first-child {
+        order: -3;
+    }
+
+    #asas .alerts {
+        order: -2;
+    }
+
+    #asas .smart {
+        order: -1;
+    }
+
+    #asas,
+    #asas .cols,
+    #asas .stack {
+        gap: 13px;
+    }
+
+    #asas nav,
+    #asas .tiles {
+        gap: 8px;
+    }
+
+    #asas nav .go {
+        flex-direction: column;
+        font-size: 12px;
+        padding: 11px 2px;
+        gap: 6px;
+    }
+
+    #asas .tile {
+        padding: 12px 9px;
+        border-radius: 17px;
+    }
+
+    #asas .tile small {
+        font-size: 12px;
+    }
+
+    #asas .tile strong {
+        font-size: 22px;
+        margin: 2px 0;
+    }
+
+    #asas article {
+        padding: 16px;
+    }
+
+    #asas .hero {
+        padding: 20px;
+    }
+
+    #asas .bar .go {
+        padding: 9px 12px;
+        font-size: 13px;
+    }
+
+    #asas .hero strong {
+        font-size: clamp(20px, 6.6vw, 28px);
+    }
+
+}
+
+</style>
+
+
+<div id="asas">
+
+    <!-- HEADER -->
+
+    <div class="bar">
+
+        <h3>
+            <i data-lucide="store"></i>
+            Asas de Papel
+        </h3>
+
+        {% if request.GET.guia == "1" %}
+
+            <a class="go" href="{{ request.path }}">
+                <i data-lucide="arrow-left"></i>
+                Voltar
+            </a>
+
+        {% else %}
+
+            <a class="go" href="?guia=1">
+                <i data-lucide="circle-help"></i>
+                Como usar
+            </a>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- HELP CENTER -->
+
+    {% if request.GET.guia == "1" %}
+
+        <article>
+
+            <h2>Como usar a loja</h2>
+
+            <details open>
+
+                <summary>
+                    Por onde começo?
+                </summary>
+
+                <p>
+                    Cadastre os produtos com custo e preço
+                    de venda. Conte as peças e confira
+                    o saldo antes de registrar a entrada
+                    inicial.
+                </p>
+
+                {% if catalog %}
+
+                    <a class="go soft" href="{{ catalog }}">
+                        Abrir produtos
+                    </a>
+
+                {% endif %}
+
+            </details>
+
+            <details>
+
+                <summary>
+                    Como vender na feira?
+                </summary>
+
+                <p>
+                    Toque em Nova venda, escolha Feira,
+                    adicione os produtos e confirme a reserva.
+                    Registre o pagamento e finalize.
+                    A baixa no estoque é automática.
+                </p>
+
+            </details>
+
+            <details>
+
+                <summary>
+                    Como calcular o troco?
+                </summary>
+
+                <p>
+                    Para uma venda de R$ 30 paga com
+                    R$ 50, registre 30 no pagamento e
+                    50 no valor recebido.
+                    O troco será R$ 20.
+                </p>
+
+            </details>
+
+            <details>
+
+                <summary>
+                    Como registrar uma encomenda?
+                </summary>
+
+                <p>
+                    Informe nome, personalização e data
+                    de retirada. Adicione os produtos
+                    e confirme. Registre apenas o sinal
+                    recebido. Marque como pronta quando
+                    terminar, receba o saldo e conclua
+                    a entrega.
+                </p>
+
+            </details>
+
+            <details>
+
+                <summary>
+                    Quantas peças posso vender?
+                </summary>
+
+                <p>
+                    Utilize o saldo disponível.
+                    Com 43 peças físicas e 5 reservadas,
+                    você pode vender 38.
+                </p>
+
+            </details>
+
+            <details>
+
+                <summary>
+                    Como fabricar produtos?
+                </summary>
+
+                <p>
+                    Cadastre os materiais, monte a ficha
+                    técnica e abra uma ordem em Produção.
+                    Informe as peças prontas e as perdas
+                    antes de finalizar.
+                </p>
+
+            </details>
+
+            <details>
+
+                <summary>
+                    Como lançar gastos?
+                </summary>
+
+                <p>
+                    Registre a despesa com valor e categoria.
+                    Quando pagar, abra Financeiro e toque
+                    em Registrar pagamento.
+                </p>
+
+            </details>
+
+            <details>
+
+                <summary>
+                    Como usar a inteligência artificial?
+                </summary>
+
+                <p>
+                    Quando disponível, abra o Asas AI Manager
+                    e pergunte o que precisa de reposição.
+                    Confira as sugestões antes de tomar
+                    decisões de compra.
+                </p>
+
+            </details>
+
+            <details>
+
+                <summary>
+                    A conexão caiu. E agora?
+                </summary>
+
+                <p>
+                    Consulte Vendas e confira os pagamentos
+                    antes de repetir qualquer lançamento.
+                    Assim você evita registros duplicados.
+                </p>
+
+            </details>
+
+            <details>
+
+                <summary>
+                    Como devolver um item?
+                </summary>
+
+                <p>
+                    Abra a venda, informe a quantidade
+                    e o motivo. Só devolva ao estoque
+                    peças em condições de venda.
+                    Faça o reembolso também pelo meio
+                    de pagamento utilizado.
+                </p>
+
+            </details>
+
+        </article>
+
+    {% else %}
+
+
+    <!-- WELCOME BANNER -->
+
+    <div class="hero">
+
+        <!-- BUTTERFLY -->
+
+        <svg
+            class="wing"
+            viewBox="0 0 200 200"
+            aria-hidden="true"
+        >
+
+            <defs>
+
+                <g id="asa">
+
+                    <path
+                        fill="#fce9ff"
+                        d="M0 0 Q-40-82-83-68 Q-87-20-42-6Z"
+                    />
+
+                    <path
+                        fill="#dfadfc"
+                        d="M0 0L-83-68 Q-76-4-42-6Z"
+                    />
+
+                    <path
+                        fill="#bd74ec"
+                        d="M0 0L-83-68L-33-18Z"
+                    />
+
+                    <path
+                        fill="#f9dcfe"
+                        d="M0 0 Q-70-25-62 36 Q-34 65 0 0"
+                    />
+
+                    <path
+                        fill="#d298f2"
+                        d="M0 0 L-62 36 Q-17 68 0 0"
+                    />
+
+                    <path
+                        d="M0 0Q-5-34-19-38"
+                        stroke="#fff"
+                        fill="none"
+                        stroke-width="2"
+                    />
+
+                </g>
+
+            </defs>
+
+            <circle
+                cx="130"
+                cy="90"
+                r="99"
+                fill="none"
+                stroke="#ffffff29"
+            />
+
+            <circle
+                cx="130"
+                cy="90"
+                r="84"
+                fill="#ffffff0a"
+                stroke="#ffffff26"
+            />
+
+            <g transform="translate(108 107) rotate(-20) scale(.84)">
+
+                <use href="#asa"/>
+
+                <use
+                    href="#asa"
+                    transform="scale(-1 1)"
+                />
+
+                <ellipse
+                    rx="4"
+                    ry="19"
+                    fill="#fff4ff"
+                />
+
+            </g>
+
+            <path
+                fill="#fff"
+                d="M45 24l3 10 9 3-9 3-3 10-3-10-9-3 9-3Z
+                   M158 133l3 11 11 3-11 3-3 11-3-11-11-3 11-3Z
+                   M36 138l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"
+            />
+
+        </svg>
+
+        <small>
+            {% now "d/m/Y" %}
+        </small>
+
+        <h2>
+            Olá, {{ request.user.first_name|default:request.user.username }}!
+        </h2>
+
+        <small>
+            Faturamento do mês
+        </small>
+
+        <strong>
+
+            {% if d.revenue != None %}
+
+                R$ {{ d.revenue|floatformat:"2g" }}
+
+            {% else %}
+
+                —
+
+            {% endif %}
+
+        </strong>
+
+    </div>
+
+
+    <!-- QUICK ACTIONS -->
+
+    <nav aria-label="Atalhos da loja">
+
+        {% if sale %}
+
+            <a class="go primary" href="{{ sale }}">
+
+                <i data-lucide="plus"></i>
+
+                Nova venda
+
+            </a>
+
+        {% endif %}
+
+        {% if order %}
+
+            <a class="go" href="{{ order }}">
+
+                <i data-lucide="gift"></i>
+
+                Encomenda
+
+            </a>
+
+        {% endif %}
+
+        {% if stock %}
+
+            <a class="go" href="{{ stock }}">
+
+                <i data-lucide="boxes"></i>
+
+                Estoque
+
+            </a>
+
+        {% endif %}
+
+        {% if expense %}
+
+            <a class="go" href="{{ expense }}">
+
+                <i data-lucide="wallet"></i>
+
+                Despesa
+
+            </a>
+
+        {% endif %}
+
+    </nav>
+
+
+    <!-- INDICATORS -->
+
+    <div class="tiles">
+
+        <div class="tile">
+
+            <i data-lucide="shopping-bag"></i>
+
+            <strong>
+                {{ d.sales_count }}
+            </strong>
+
+            <small>
+                Vendas no mês
+            </small>
+
+        </div>
+
+        <div class="tile">
+
+            <i data-lucide="package"></i>
+
+            <strong>
+                {{ d.products_count }}
+            </strong>
+
+            <small>
+                Produtos
+            </small>
+
+        </div>
+
+        <div class="tile">
+
+            <i data-lucide="clock"></i>
+
+            <strong>
+                {{ d.pending_orders }}
+            </strong>
+
+            <small>
+                Encomendas
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <!-- MAIN CONTENT -->
+
+    <div class="cols">
+
+        <div class="stack">
+
+            <!-- COMMERCIAL CHART -->
+
+            <article>
+
+                <div class="bar">
+
+                    <h3>
+                        Desempenho
+                    </h3>
+
+                    <small>
+                        Últimos 7 dias
+                    </small>
+
+                </div>
+
+                {% if d.chart_data.labels %}
+
+                    <div class="key">
+
+                        <span>Receitas</span>
+
+                        <span>Despesas</span>
+
+                    </div>
+
+                    <div id="plot"></div>
+
+                    <details>
+
+                        <summary>
+                            Valores por dia
+                        </summary>
+
+                        <div id="daily"></div>
+
+                    </details>
+
+                    {{ d.chart_data|json_script:"asas-data" }}
+
+                {% else %}
+
+                    <p>
+                        Sem movimentações no período.
+                    </p>
+
+                {% endif %}
+
+            </article>
+
+
+            <!-- UPCOMING ORDERS -->
+
+            <article>
+
+                <h3>
+
+                    <i data-lucide="calendar-days"></i>
+
+                    Próximas entregas
+
+                </h3>
+
+                {% for o in d.upcoming_orders|slice:":5" %}
+
+                    <div class="row">
+
+                        <span>
+
+                            {{ o.customer_name }}
+
+                            <small>
+                                {{ o.get_status_display }}
+                            </small>
+
+                        </span>
+
+                        <b {% if o.is_overdue %}class="late"{% endif %}>
+
+                            {{ o.delivery_date|date:"d/m" }}
+
+                            {% if o.is_overdue %}
+                                · Atrasada
+                            {% endif %}
+
+                        </b>
+
+                    </div>
+
+                {% empty %}
+
+                    <p>
+                        Sem entregas agendadas.
+                    </p>
+
+                {% endfor %}
+
+                {% if orders %}
+
+                    <a class="go soft" href="{{ orders }}">
+                        Ver encomendas
+                    </a>
+
+                {% endif %}
+
+            </article>
+
+
+            <!-- RECENT SALES -->
+
+            <article>
+
+                <h3>
+
+                    <i data-lucide="shopping-bag"></i>
+
+                    Vendas recentes
+
+                </h3>
+
+                {% for s in d.recent_sales|slice:":5" %}
+
+                    {% url 'commerce:sale_detail' s.pk as detail %}
+
+                    <div class="row">
+
+                        <span>
+
+                            {% if detail %}
+
+                                <a href="{{ detail }}">
+                                    {{ s.code }}
+                                </a>
+
+                            {% else %}
+
+                                {{ s.code }}
+
+                            {% endif %}
+
+                            <small>
+
+                                {{ s.get_channel_display }}
+
+                                ·
+
+                                {{ s.completed_at|date:"d/m H:i" }}
+
+                            </small>
+
+                        </span>
+
+                        <b>
+                            R$ {{ s.total_amount|floatformat:"2g" }}
+                        </b>
+
+                    </div>
+
+                {% empty %}
+
+                    <p>
+                        Nenhuma venda concluída.
+                    </p>
+
+                {% endfor %}
+
+                {% if sales %}
+
+                    <a class="go soft" href="{{ sales }}">
+                        Ver vendas
+                    </a>
+
+                {% endif %}
+
+            </article>
+
+
+            <!-- BEST SELLERS -->
+
+            <article>
+
+                <h3>
+
+                    <i data-lucide="trophy"></i>
+
+                    Mais vendidos do mês
+
+                </h3>
+
+                {% for i in d.best_sellers|slice:":5" %}
+
+                    <div class="row">
+
+                        <span>
+
+                            {{ forloop.counter }}º
+
+                            ·
+
+                            {{ i.product_name }}
+
+                            <small>
+                                R$ {{ i.revenue|floatformat:"2g" }}
+                            </small>
+
+                        </span>
+
+                        <b>
+                            {{ i.sold_quantity }} un.
+                        </b>
+
+                    </div>
+
+                {% empty %}
+
+                    <p>
+                        O ranking aparecerá após
+                        as primeiras vendas.
+                    </p>
+
+                {% endfor %}
+
+            </article>
+
+        </div>
+
+
+        <div class="stack">
+
+            <!-- ASAS AI MANAGER -->
+
+            <article class="smart">
+
+                <h3>
+
+                    <i data-lucide="sparkles"></i>
+
+                    Asas AI Manager
+
+                </h3>
+
+                {% if ai %}
+
+                    <p>
+                        O que vale a pena repor
+                        para a próxima feira?
+                    </p>
+
+                    <a class="go soft" href="{{ ai }}">
+
+                        <i data-lucide="message-circle"></i>
+
+                        Perguntar à assistente
+
+                    </a>
+
+                {% else %}
+
+                    <small>
+                        Em desenvolvimento · Sugestões
+                        de reposição e planejamento
+                        para as próximas feiras.
+                    </small>
+
+                {% endif %}
+
+            </article>
+
+
+            <!-- INVENTORY ALERTS -->
+
+            <article class="alerts">
+
+                <h3>
+
+                    <i data-lucide="boxes"></i>
+
+                    Estoque
+
+                </h3>
+
+                <p>
+
+                    {{ d.inventory.low_stock_count }}
+                    em baixa
+
+                    ·
+
+                    {{ d.inventory.out_of_stock_count }}
+                    esgotados
+
+                </p>
+
+                {% for s in d.stock_alerts %}
+
+                    <div class="row">
+
+                        <span>
+
+                            {{ s.product.name }}
+
+                            <small>
+                                Mínimo: {{ s.minimum_quantity }}
+                            </small>
+
+                        </span>
+
+                        <b class="late">
+                            {{ s.available_quantity }} un.
+                        </b>
+
+                    </div>
+
+                {% empty %}
+
+                    <small>
+                        Nenhum alerta de estoque.
+                    </small>
+
+                {% endfor %}
+
+                {% if stock %}
+
+                    <a class="go soft" href="{{ stock }}">
+
+                        Gerenciar estoque
+
+                    </a>
+
+                {% endif %}
+
+            </article>
+
+
+            <!-- PRODUCTION -->
+
+            <article>
+
+                <h3>
+
+                    <i data-lucide="scissors"></i>
+
+                    Produção
+
+                </h3>
+
+                {% for op in d.active_production %}
+
+                    <div class="row">
+
+                        {{ op.product.name }}
+
+                        <b>
+                            {{ op.get_status_display }}
+                        </b>
+
+                    </div>
+
+                {% empty %}
+
+                    <p>
+                        Nenhuma ordem aberta.
+                    </p>
+
+                {% endfor %}
+
+                <details>
+
+                    <summary>
+                        Materiais no mínimo ou abaixo
+                    </summary>
+
+                    {% for m in d.critical_materials %}
+
+                        <div class="row">
+
+                            {{ m.name }}
+
+                            <b>
+
+                                {{ m.quantity|floatformat:"-3" }}
+
+                                {{ m.get_unit_display }}
+
+                            </b>
+
+                        </div>
+
+                    {% empty %}
+
+                        <small>
+                            Sem alertas de materiais.
+                        </small>
+
+                    {% endfor %}
+
+                </details>
+
+                {% if prod or prod2 %}
+
+                    <a
+                        class="go soft"
+                        href="{% firstof prod prod2 %}"
+                    >
+                        Abrir produção
+                    </a>
+
+                {% endif %}
+
+            </article>
+
+
+            <!-- FINANCIAL SUMMARY -->
+
+            {% if d.finance %}
+
+                <article>
+
+                    <h3>
+
+                        <i data-lucide="wallet"></i>
+
+                        Resumo financeiro
+
+                    </h3>
+
+                    {% if d.finance.net_revenue != None %}
+
+                        <div class="row">
+
+                            Receita líquida
+
+                            <b>
+                                R$ {{ d.finance.net_revenue|floatformat:"2g" }}
+                            </b>
+
+                        </div>
+
+                    {% endif %}
+
+                    {% if d.finance.gross_profit != None %}
+
+                        <div class="row">
+
+                            Lucro bruto
+
+                            <b>
+                                R$ {{ d.finance.gross_profit|floatformat:"2g" }}
+                            </b>
+
+                        </div>
+
+                    {% endif %}
+
+                    {% if d.finance.profit_margin != None %}
+
+                        <div class="row">
+
+                            Margem
+
+                            <b>
+                                {{ d.finance.profit_margin|floatformat:1 }}%
+                            </b>
+
+                        </div>
+
+                    {% endif %}
+
+                    {% if d.finance.paid_expenses != None %}
+
+                        <div class="row">
+
+                            Despesas pagas
+
+                            <b>
+                                R$ {{ d.finance.paid_expenses|floatformat:"2g" }}
+                            </b>
+
+                        </div>
+
+                    {% endif %}
+
+                    {% if d.finance.pending_expenses != None %}
+
+                        <div class="row">
+
+                            Despesas em aberto
+
+                            <b>
+                                R$ {{ d.finance.pending_expenses|floatformat:"2g" }}
+                            </b>
+
+                        </div>
+
+                    {% endif %}
+
+                    {% if d.finance.estimated_result != None %}
+
+                        <div class="row">
+
+                            Resultado estimado
+
+                            <b>
+                                R$ {{ d.finance.estimated_result|floatformat:"2g" }}
+                            </b>
+
+                        </div>
+
+                    {% endif %}
+
+                    {% if finance %}
+
+                        <a class="go soft" href="{{ finance }}">
+
+                            Abrir financeiro
+
+                        </a>
+
+                    {% endif %}
+
+                </article>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- COMMERCIAL CHART JAVASCRIPT -->
+
+<script>
+
+(() => {
+
+    const src = document.getElementById("asas-data");
+
+    if (!src) return;
+
+    const {
+        labels,
+        revenue,
+        expenses
+    } = JSON.parse(src.textContent);
+
+    const plot = document.getElementById("plot");
+
+    const series = [
+        revenue,
+        expenses
+    ];
+
+    if (
+        !Array.isArray(labels) ||
+        !series.every(
+            a =>
+                Array.isArray(a) &&
+                a.length === labels.length &&
+                a.every(
+                    v => v != null && Number.isFinite(+v)
+                )
+        )
+    ) {
+
+        plot.textContent = "Dados do gráfico incompletos.";
+
+        return;
+
+    }
+
+    const money = new Intl.NumberFormat(
+        "pt-BR",
+        {
+            style: "currency",
+            currency: "BRL"
+        }
+    );
+
+    const svg = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg"
+    );
+
+    svg.setAttribute(
+        "viewBox",
+        "0 0 342 162"
+    );
+
+    svg.setAttribute(
+        "aria-hidden",
+        "true"
+    );
+
+    plot.append(svg);
+
+
+    function add(tag, attrs, label = "") {
+
+        const element = document.createElementNS(
+            svg.namespaceURI,
+            tag
+        );
+
+        for (const [key, value] of Object.entries(attrs)) {
+
+            element.setAttribute(key, value);
+
+        }
+
+        element.textContent = label;
+
+        svg.append(element);
+
+    }
+
+
+    const low = Math.min(
+        0,
+        ...series.flat()
+    );
+
+    const high = Math.max(
+        1,
+        ...series.flat()
+    );
+
+    const x = i =>
+        labels.length === 1
+            ? 171
+            : 19 + 304 * i / (labels.length - 1);
+
+    const y = v =>
+        132 - 115 * (v - low) / (high - low);
+
+
+    // GRID
+
+    for (let i = 0; i < 5; i++) {
+
+        add(
+            "line",
+            {
+                x1: 16,
+                x2: 326,
+                y1: 17 + i * 28.75,
+                y2: 17 + i * 28.75,
+                stroke: "#ebdeef"
+            }
+        );
+
+    }
+
+
+    // DATA SERIES
+
+    series.forEach((values, index) => {
+
+        const color = index
+            ? "#dd5f7e"
+            : "#8135bc";
+
+        const points = values.map(
+            (value, i) => x(i) + "," + y(value)
+        ).join(" ");
+
+
+        if (!index) {
+
+            add(
+                "polygon",
+                {
+                    points:
+                        x(0) + "," + y(0) + " " +
+                        points + " " +
+                        x(values.length - 1) + "," + y(0),
+
+                    fill: "#f1defa",
+                    opacity: 0.65
+                }
+            );
+
+        }
+
+
+        add(
+            "polyline",
+            {
+                points: points,
+                fill: "none",
+                stroke: color,
+                "stroke-width": 3,
+                "stroke-linejoin": "round",
+                "stroke-dasharray": index ? "5 4" : "none"
+            }
+        );
+
+
+        values.forEach((value, i) => {
+
+            add(
+                "circle",
+                {
+                    cx: x(i),
+                    cy: y(value),
+                    r: 4,
+                    fill: color,
+                    stroke: "white",
+                    "stroke-width": 1.5
+                }
+            );
+
+        });
+
+    });
+
+
+    // DAILY INFORMATION
+
+    labels.forEach((day, i) => {
+
+        add(
+            "text",
+            {
+                x: x(i),
+                y: 155,
+                "text-anchor": "middle",
+                fill: "#735f80",
+                "font-size": 12
+            },
+            day
+        );
+
+        const row = document.createElement("div");
+
+        row.className = "row";
+
+        row.textContent =
+            day +
+            " · Receitas " +
+            money.format(revenue[i]) +
+            " · Despesas " +
+            money.format(expenses[i]);
+
+        document.getElementById("daily").append(row);
+
+    });
+
+})();
+
+</script>
+
+{% endblock %}

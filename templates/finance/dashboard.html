@@ -1,0 +1,363 @@
+{% extends "commerce/base.html" %}
+
+{% block commercial_content %}
+
+<header class="commercial-heading">
+
+    <div>
+
+        <small>ASAS FINANCE</small>
+
+        <h2>Gestão financeira</h2>
+
+        <p>
+            Acompanhe os resultados da Asas de Papel.
+        </p>
+
+    </div>
+
+    <a class="commercial-button primary"
+       href="{% url 'finance:expense_create' %}">
+
+        + Nova despesa
+
+    </a>
+
+</header>
+
+<section class="commercial-card">
+
+    <form method="get"
+          class="commercial-filters">
+
+        {{ filter_form.as_p }}
+
+        <button class="commercial-button primary">
+
+            Atualizar período
+
+        </button>
+
+    </form>
+
+</section>
+
+<div class="commercial-metrics">
+
+    <article>
+
+        <small>Recebimentos</small>
+
+        <strong class="positive">
+
+            R$ {{ summary.income|floatformat:2 }}
+
+        </strong>
+
+    </article>
+
+    <article>
+
+        <small>Despesas pagas</small>
+
+        <strong class="negative">
+
+            R$ {{ summary.expenses|floatformat:2 }}
+
+        </strong>
+
+    </article>
+
+    <article>
+
+        <small>Saldo do período</small>
+
+        <strong>
+
+            R$ {{ summary.cash_balance|floatformat:2 }}
+
+        </strong>
+
+    </article>
+
+    <article>
+
+        <small>Lucro bruto</small>
+
+        <strong>
+
+            R$ {{ summary.gross_profit|floatformat:2 }}
+
+        </strong>
+
+    </article>
+
+    <article>
+
+        <small>Contas em aberto</small>
+
+        <strong>
+
+            R$ {{ summary.pending_expenses|floatformat:2 }}
+
+        </strong>
+
+    </article>
+
+    <article>
+
+        <small>Contas vencidas</small>
+
+        <strong class="negative">
+
+            R$ {{ summary.overdue_expenses|floatformat:2 }}
+
+        </strong>
+
+    </article>
+
+</div>
+
+<section class="commercial-card">
+
+    <h3>Resumo financeiro</h3>
+
+    <div class="commercial-table-wrapper">
+
+        <table class="commercial-table">
+
+            <thead>
+
+                <tr>
+                    <th>Indicador</th>
+                    <th>Valor</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>Faturamento bruto</td>
+                    <td>R$ {{ summary.gross_revenue|floatformat:2 }}</td>
+                </tr>
+
+                <tr>
+                    <td>Vendas líquidas de devoluções</td>
+                    <td>R$ {{ summary.net_revenue|floatformat:2 }}</td>
+                </tr>
+
+                <tr>
+                    <td>Custo dos produtos</td>
+                    <td>R$ {{ summary.product_cost|floatformat:2 }}</td>
+                </tr>
+
+                <tr>
+                    <td>Taxas de pagamento</td>
+                    <td>R$ {{ summary.fees|floatformat:2 }}</td>
+                </tr>
+
+                <tr>
+                    <td>Estornos</td>
+                    <td>R$ {{ summary.refunds|floatformat:2 }}</td>
+                </tr>
+
+                <tr>
+                    <td>Lucro bruto</td>
+                    <td>R$ {{ summary.gross_profit|floatformat:2 }}</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<section class="commercial-card">
+
+    <h3>Despesas por categoria</h3>
+
+    {% for category in categories %}
+
+        <div class="payment-row">
+
+            <strong>{{ category.category }}</strong>
+
+            <span>
+
+                R$ {{ category.total|floatformat:2 }}
+
+            </span>
+
+        </div>
+
+    {% empty %}
+
+        <p>Nenhuma despesa paga no período.</p>
+
+    {% endfor %}
+
+</section>
+
+<section class="commercial-card">
+
+    <h3>Controle de despesas</h3>
+
+    <p>Todos os lançamentos e vencimentos.</p>
+
+    <div class="commercial-table-wrapper">
+
+        <table class="commercial-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Descrição</th>
+                    <th>Categoria</th>
+                    <th>Valor</th>
+                    <th>Vencimento</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for expense in expenses %}
+
+                <tr>
+
+                    <td>{{ expense.description }}</td>
+
+                    <td>{{ expense.get_category_display }}</td>
+
+                    <td>R$ {{ expense.amount|floatformat:2 }}</td>
+
+                    <td>
+
+                        {{ expense.due_date|date:"d/m/Y"|default:"Sem data" }}
+
+                    </td>
+
+                    <td>
+
+                        <span class="commercial-status {{ expense.status }}">
+
+                            {{ expense.get_status_display }}
+
+                        </span>
+
+                        {% if expense.is_overdue %}
+
+                            <span class="commercial-status cancelled">
+
+                                Vencida
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if expense.status == "open" %}
+
+                        <form method="post"
+                              action="{% url 'finance:expense_pay' expense.pk %}">
+
+                            {% csrf_token %}
+
+                            <button class="commercial-button primary">
+
+                                Registrar pagamento
+
+                            </button>
+
+                        </form>
+
+                        <details>
+
+                            <summary>Cancelar</summary>
+
+                            <form method="post"
+                                  action="{% url 'finance:expense_cancel' expense.pk %}">
+
+                                {% csrf_token %}
+
+                                <input name="reason"
+                                       class="form-input"
+                                       placeholder="Motivo"
+                                       maxlength="255"
+                                       required>
+
+                                <button class="commercial-button danger">
+
+                                    Confirmar cancelamento
+
+                                </button>
+
+                            </form>
+
+                        </details>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="6">
+
+                        Nenhuma despesa cadastrada.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="commercial-actions">
+
+        {% if expenses.has_previous %}
+
+        <a class="commercial-button"
+           href="?page={{ expenses.previous_page_number }}&start={{ start|date:'Y-m-d' }}&end={{ end|date:'Y-m-d' }}">
+
+            Anterior
+
+        </a>
+
+        {% endif %}
+
+        {% if expenses.has_next %}
+
+        <a class="commercial-button"
+           href="?page={{ expenses.next_page_number }}&start={{ start|date:'Y-m-d' }}&end={{ end|date:'Y-m-d' }}">
+
+            Próxima
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

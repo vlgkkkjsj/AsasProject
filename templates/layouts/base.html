@@ -1,0 +1,106 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1, viewport-fit=cover"
+    >
+
+    <title>
+        {% block title %}
+        AsasProject
+        {% endblock %}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/app.css' %}"
+    >
+
+    {% block extra_css %}
+    {% endblock %}
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/mobile.css' %}"
+    >
+
+</head>
+
+<body>
+
+    <div class="app-layout">
+
+        {% include "components/sidebar.html" %}
+
+        <div
+            class="sidebar-overlay"
+            id="sidebarOverlay"
+        ></div>
+
+        <div class="main-layout">
+
+            {% include "components/header.html" %}
+
+            <main class="main-content" data-asas-main>
+
+                {% if messages %}
+
+                    <div class="messages">
+
+                        {% for message in messages %}
+
+                            <div class="message {{ message.tags }}">
+
+                                {{ message }}
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+                {% block content %}
+                {% endblock %}
+
+            </main>
+
+            <footer class="app-footer">
+
+                AsasProject &copy; {% now "Y" %}
+
+                · Business Management & Intelligence
+
+            </footer>
+
+        </div>
+
+    </div>
+
+    <script
+        src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"
+        defer
+    ></script>
+
+    <script
+        src="{% static 'js/app.js' %}"
+        defer
+    ></script>
+
+    {% block extra_js %}
+    {% endblock %}
+
+    {% include "components/asas_mobile.html" %}
+
+</body>
+
+</html>

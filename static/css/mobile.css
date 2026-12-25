@@ -1,0 +1,1273 @@
+/* ========================================
+   ASAS AI MANAGER
+======================================== */
+
+#asa-ai {
+    max-width: 790px;
+    margin: auto;
+    display: grid;
+    gap: 16px;
+    color: #30183f;
+    font: 500 16px/1.5 system-ui, sans-serif;
+}
+
+#asa-ai * {
+    box-sizing: border-box;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#asa-ai :is(h2, h3, p) {
+    margin: 0 0 10px;
+    color: inherit;
+}
+
+#asa-ai :is(section, form, header) {
+    border-radius: 22px;
+    padding: clamp(15px, 4vw, 26px);
+    background: #ffffff;
+    box-shadow: 0 8px 26px #6023800d;
+}
+
+#asa-ai .ai-welcome {
+    background:
+        radial-gradient(
+            circle at 95% 0,
+            #b368da,
+            transparent 53%
+        ),
+        #4b1c70;
+
+    color: white;
+}
+
+#asa-ai .ai-welcome a {
+    color: white;
+    display: inline-block;
+    padding: 8px 0 14px;
+}
+
+#asa-ai small {
+    display: block;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+#asa-ai button {
+    cursor: pointer;
+    background: #f5eafb;
+    color: #572078;
+    border: 0;
+    border-radius: 14px;
+    min-height: 46px;
+    font: 650 14px/1.4 system-ui;
+    padding: 12px;
+}
+
+#asa-ai textarea {
+    display: block;
+    width: 100%;
+    resize: vertical;
+    border: 1px solid #decae9;
+    background: #faf6fd;
+    color: #321643;
+    font: 16px/1.5 system-ui;
+    padding: 14px;
+    border-radius: 14px;
+    margin: 10px 0;
+}
+
+#asa-ai .send {
+    background: #66258b;
+    color: white;
+    width: 100%;
+    margin: 14px 0;
+}
+
+#asa-ai .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+#asa-ai .choices button {
+    text-align: left;
+    min-height: 54px;
+}
+
+#asa-ai label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    padding: 9px 0;
+}
+
+#asa-ai input[type="checkbox"] {
+    width: 21px;
+    height: 21px;
+    accent-color: #69278d;
+    flex: none;
+}
+
+#asa-ai .answer {
+    white-space: pre-wrap;
+    line-height: 1.7;
+    font-size: 16px;
+}
+
+#asa-ai .local {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    border-top: 1px solid #f1e7f6;
+}
+
+#asa-ai .local b {
+    text-align: right;
+}
+
+#asa-ai .tools {
+    padding: 0;
+    box-shadow: none;
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+#asa-ai .tools button {
+    flex: 1;
+}
+
+#asa-ai summary {
+    cursor: pointer;
+    padding: 12px 0;
+    color: #682989;
+}
+
+
+/* ========================================
+   ELEMENTOS EXCLUSIVOS DO MOBILE
+======================================== */
+
+#asas-dock,
+#asas-menu:not([open]),
+.asas-step {
+    display: none;
+}
+
+
+/* ========================================
+   DESIGN SYSTEM MOBILE
+======================================== */
+
+@media screen and (max-width: 820px) {
+
+    :root {
+        --as-ink: #30183f;
+        --as-grape: #67258b;
+        --as-lilac: #dca5f4;
+        --as-mist: #f6ebfc;
+        --as-line: #e6d7ee;
+
+        --as-bottom: env(safe-area-inset-bottom, 0px);
+
+        --as-space: calc(
+            96px + var(--as-bottom)
+        );
+
+        scroll-padding-bottom: var(--as-space);
+
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        min-width: 0 !important;
+        margin: 0;
+    }
+
+    body.asas-enabled {
+
+        padding-bottom: 0 !important;
+
+        background: linear-gradient(
+            170deg,
+            #dca5f4 0,
+            #f3e4fa 430px,
+            #f7f2fa 100%
+        );
+
+        min-height: 100dvh;
+        box-sizing: border-box;
+    }
+
+    body.asas-enabled :is(
+        .app-layout,
+        .app-shell,
+        .app-container,
+        .layout,
+        .dashboard-layout
+    ) {
+        display: block !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    body.asas-enabled .main-layout {
+        margin: 0;
+        min-width: 0;
+    }
+
+    body.asas-enabled :is(
+        .app-header,
+        .app-footer,
+        #sidebarOverlay
+    ) {
+        display: none !important;
+    }
+
+    body.asas-enabled :is(
+        [data-asas-main],
+        main,
+        .main-content,
+        .app-main,
+        .content-wrapper,
+        .main-wrapper
+    ) {
+        box-sizing: border-box;
+        min-width: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-inline: 0 !important;
+        padding-inline: 0 !important;
+        grid-column: 1 / -1;
+    }
+
+    body.asas-enabled .asas-root {
+
+        padding:
+            18px
+            max(14px, env(safe-area-inset-right))
+            var(--as-space)
+            max(14px, env(safe-area-inset-left))
+            !important;
+
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .asas-root *,
+    #asas-menu *,
+    #asas-dock * {
+        box-sizing: border-box;
+    }
+
+    .asas-root [hidden] {
+        display: none !important;
+    }
+
+    .asas-root :is(
+        .commercial-container,
+        .inventory-container,
+        .production-container,
+        .catalog-container,
+        .finance-container
+    ) {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+    }
+
+    .asas-root :is(h1, h2) {
+        font-size: clamp(21px, 6vw, 26px);
+        color: var(--as-ink);
+        line-height: 1.18;
+        letter-spacing: -.025em;
+    }
+
+    .asas-root :is(
+        h1, h2, h3, p, dd, strong,
+        small, .errorlist
+    ) {
+        overflow-wrap: anywhere;
+    }
+
+    .asas-root :is(img, video, canvas) {
+        max-width: 100%;
+    }
+
+
+    /* CABEÇALHOS */
+
+    .asas-root :is(
+        .commercial-heading,
+        .inventory-heading,
+        .page-heading,
+        .production-heading,
+        .stock-heading,
+        .finance-heading
+    ) {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: stretch;
+        margin-bottom: 16px;
+    }
+
+    .asas-root :is(
+        .commercial-heading,
+        .inventory-heading,
+        .page-heading,
+        .production-heading
+    ) > * {
+        min-width: 0;
+    }
+
+
+    /* CARTÕES */
+
+    .asas-root :is(
+        .card,
+        .commercial-card,
+        .inventory-card,
+        .production-card,
+        .finance-card,
+        .product-form,
+        .product-card,
+        .stock-card,
+        .catalog-filters,
+        .stat-card,
+        .detail-image
+    ) {
+        min-width: 0;
+        max-width: 100%;
+        padding: 15px;
+        border-radius: 19px;
+        background: white;
+        border: 1px solid #ebddf2;
+        box-shadow: 0 6px 20px #6326780c;
+    }
+
+
+    /* GRIDS DOS MÓDULOS */
+
+    .asas-root :is(
+        .form-grid,
+        .commercial-grid,
+        .production-grid,
+        .detail-grid,
+        .dashboard-grid,
+        .dashboard-content,
+        .inventory-grid,
+        .stock-grid,
+        .finance-grid,
+        .products-grid,
+        .commercial-form,
+        .production-form,
+        .commercial-details,
+        .form-row,
+        .cart-grid,
+        .payment-grid,
+        .checkout-grid,
+        .sale-detail-grid,
+        .order-detail-grid,
+        .material-grid,
+        .bom-grid,
+        .order-grid,
+        .production-form-grid,
+        .expense-grid,
+        .finance-form-grid
+    ) {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 14px;
+        min-width: 0;
+    }
+
+    .asas-root :is(
+        .form-grid,
+        .commercial-grid,
+        .production-grid,
+        .dashboard-grid,
+        .inventory-grid,
+        .commercial-form,
+        .production-form,
+        .form-row
+    ) > * {
+        min-width: 0;
+        grid-column: 1 / -1 !important;
+    }
+
+
+    /* INDICADORES */
+
+    .asas-root :is(
+        .catalog-stats,
+        .stats-grid,
+        .dashboard-stats,
+        .metrics-grid,
+        .kpi-grid,
+        .inventory-stats,
+        .stock-stats,
+        .inventory-metrics,
+        .production-stats,
+        .production-metrics,
+        .commercial-metrics,
+        .finance-metrics,
+        .finance-stats
+    ) {
+        display: grid !important;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr)) !important;
+
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .asas-root :is(
+        .catalog-stats,
+        .stats-grid,
+        .dashboard-stats,
+        .metrics-grid,
+        .kpi-grid,
+        .inventory-stats,
+        .stock-stats,
+        .inventory-metrics,
+        .production-stats,
+        .production-metrics,
+        .commercial-metrics,
+        .finance-metrics,
+        .finance-stats
+    ) > * {
+        background: white;
+        min-width: 0;
+        padding: 13px;
+        border-radius: 16px;
+        overflow-wrap: anywhere;
+        height: auto;
+    }
+
+
+    /* FILTROS */
+
+    .asas-root :is(
+        .filter-form,
+        .commercial-filters,
+        .inventory-filters form,
+        .production-filters form,
+        .finance-filters,
+        .stock-filters form
+    ) {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 10px;
+        width: 100%;
+    }
+
+
+    /* FORMULÁRIOS */
+
+    .asas-root :is(
+        form,
+        fieldset,
+        .form-group,
+        .commercial-table-wrapper,
+        .table-responsive,
+        .table-wrapper,
+        .table-container
+    ) {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .asas-root :is(
+        input:not(
+            [type="checkbox"],
+            [type="radio"],
+            [type="hidden"],
+            [type="submit"],
+            [type="button"],
+            [type="range"],
+            [type="color"]
+        ),
+        select,
+        textarea
+    ) {
+        display: block;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100%;
+        min-height: 48px;
+        font-size: 16px !important;
+        line-height: 1.35;
+        border-radius: 12px;
+    }
+
+    .asas-root :is(
+        input[type="checkbox"],
+        input[type="radio"]
+    ) {
+        width: 22px;
+        height: 22px;
+        accent-color: var(--as-grape);
+    }
+
+    .asas-root input[type="file"] {
+        padding: 10px 6px;
+    }
+
+    .asas-root textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .asas-root label {
+        font-size: 14px;
+        line-height: 1.45;
+    }
+
+    .asas-root :is(
+        .form-help,
+        .helptext,
+        .field-error,
+        .errorlist
+    ) {
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .asas-root :is(
+        .form-input,
+        .forms-input,
+        select,
+        textarea
+    ):focus {
+        outline: 3px solid #dca5f477;
+        border-color: #8037a6;
+    }
+
+    .asas-root .commercial-form > p {
+        margin: 0;
+    }
+
+    .asas-root .commercial-form > p > label {
+        display: block;
+        margin-bottom: 6px;
+    }
+
+
+    /* BOTÕES */
+
+    .asas-root :is(
+        button,
+        input[type="submit"],
+        .btn,
+        .commercial-button,
+        .inventory-button,
+        .production-button,
+        .finance-button,
+        .pagination a
+    ) {
+        min-height: 46px;
+        min-width: 44px;
+        max-width: 100%;
+        font-size: 15px;
+        white-space: normal;
+        justify-content: center;
+        text-align: center;
+        border-radius: 13px;
+        touch-action: manipulation;
+    }
+
+    .asas-root .btn-primary,
+    .asas-root .commercial-button.primary {
+        background: var(--as-grape);
+        color: white;
+    }
+
+    .asas-root :is(
+        .commercial-actions,
+        .form-actions,
+        .product-actions,
+        .production-actions,
+        .inventory-actions,
+        .finance-actions,
+        .order-actions,
+        .sale-actions
+    ) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        align-items: stretch;
+    }
+
+    .asas-root :is(
+        .commercial-actions,
+        .form-actions,
+        .product-actions,
+        .production-actions,
+        .inventory-actions,
+        .finance-actions
+    ) > * {
+        flex: 1 1 132px;
+    }
+
+    .asas-root :is(
+        button,
+        input,
+        textarea,
+        select,
+        a,
+        summary
+    ) {
+        scroll-margin-block: 90px;
+    }
+
+    :is(
+        .asas-root,
+        #asas-dock,
+        #asas-menu
+    ) :focus-visible {
+        outline: 3px solid #8433ad;
+        outline-offset: 2px;
+    }
+
+
+    /* CONTROLE DE QUANTIDADE */
+
+    .asas-root .asas-qty {
+        display: grid;
+        grid-template-columns:
+            48px minmax(0, 1fr) 48px;
+
+        gap: 8px;
+        align-items: center;
+    }
+
+    .asas-root .asas-qty input {
+        text-align: center;
+        appearance: textfield;
+    }
+
+    .asas-qty input::-webkit-inner-spin-button {
+        appearance: none;
+    }
+
+    .asas-root .asas-step {
+        display: grid;
+        place-items: center;
+        padding: 0;
+        height: 48px;
+        color: var(--as-grape);
+        background: var(--as-mist);
+        border: 1px solid var(--as-line);
+        font: 600 24px/1 system-ui;
+    }
+
+
+    /* NAVEGAÇÃO INTERNA DOS MÓDULOS */
+
+    .asas-root :is(
+        .commercial-nav,
+        .production-nav,
+        .inventory-nav,
+        .finance-nav
+    ) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin: 0 0 18px;
+    }
+
+    .asas-root :is(
+        .commercial-nav,
+        .production-nav,
+        .inventory-nav,
+        .finance-nav
+    ) a {
+        flex: 1 1 125px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 8px;
+
+        border-radius: 13px;
+        background: #fff9;
+        color: var(--as-grape);
+        text-decoration: none;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .asas-root a[aria-current="page"] {
+        background: var(--as-grape);
+        color: white;
+    }
+
+
+    /* TABELAS SIMPLES */
+
+    .asas-root .asas-pair {
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed;
+    }
+
+    .asas-root .asas-pair :is(th, td) {
+        width: auto;
+        padding: 10px 6px;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+        font-size: 14px;
+    }
+
+    .asas-root .asas-pair :is(th, td):last-child {
+        text-align: right;
+    }
+
+    .asas-scroll {
+        overflow-x: auto;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+
+    /* TABELAS TRANSFORMADAS EM CARTÕES */
+
+    .asas-root table.asas-cards {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        border: 0;
+        background: transparent;
+        margin: 0;
+        white-space: normal;
+    }
+
+    .asas-cards > thead {
+        position: absolute !important;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .asas-cards > tbody {
+        display: grid;
+        gap: 12px;
+    }
+
+    .asas-cards > tbody > tr {
+        display: grid !important;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 12px;
+        padding: 15px;
+        background: white;
+        color: var(--as-ink);
+        border: 1px solid var(--as-line);
+        border-radius: 17px;
+        min-width: 0;
+
+        box-shadow: 0 4px 14px #4c196009;
+    }
+
+    .asas-cards > tbody > tr[hidden] {
+        display: none !important;
+    }
+
+    .asas-root .asas-cards > tbody > tr > td {
+        display: block;
+        padding: 0;
+        border: 0;
+        height: auto;
+        background: transparent;
+
+        min-width: 0 !important;
+        width: auto !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+
+        font-size: 15px;
+        font-weight: 550;
+        text-align: left;
+        line-height: 1.4;
+
+        font-variant-numeric: tabular-nums;
+    }
+
+    .asas-root .asas-cards > tbody > tr > td:first-child {
+        grid-column: 1 / -1;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .asas-cards td[data-asas-label]::before {
+        content: attr(data-asas-label);
+        display: block;
+        margin-bottom: 3px;
+
+        color: #705c79;
+        font: 500 13px/1.3 system-ui;
+    }
+
+    .asas-root .asas-cards td.asas-highlight {
+        color: var(--as-grape);
+        font-weight: 750;
+    }
+
+    .asas-root .asas-cards td.asas-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding-top: 12px;
+        border-top: 1px solid var(--as-line);
+    }
+
+    .asas-cards td.asas-actions > :is(div, form) {
+        display: flex;
+        gap: 8px;
+        flex: 1 1 auto;
+        flex-wrap: wrap;
+    }
+
+    .asas-cards td.asas-actions :is(a, button) {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+
+        min-width: 46px;
+        min-height: 46px;
+
+        flex: 1 1 auto;
+        padding: 9px;
+        border-radius: 12px;
+    }
+
+    .asas-cards td.asas-actions a:not(
+        .btn,
+        .commercial-button,
+        .production-button
+    ) {
+        background: var(--as-mist);
+        color: var(--as-grape);
+        text-decoration: none;
+    }
+
+    .asas-cards tr.asas-empty td {
+        grid-column: 1 / -1;
+        text-align: center;
+    }
+
+    .asas-root :is(
+        .table-container,
+        .table-wrapper,
+        .table-responsive,
+        .commercial-table-wrapper
+    ) {
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+
+    /* CATÁLOGO */
+
+    .asas-root .product-card {
+        overflow: hidden;
+    }
+
+    .asas-root .product-body {
+        padding: 16px;
+    }
+
+    .asas-root .product-pricing {
+        flex-wrap: wrap;
+    }
+
+    .asas-root :is(
+        .product-tag,
+        .product-status
+    ) {
+        font-size: 12px;
+    }
+
+    .asas-root .product-image {
+        height: clamp(160px, 52vw, 245px);
+        overflow: hidden;
+        background: #faf6fd;
+    }
+
+    .asas-root .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+
+    /* ESTOQUE */
+
+    .asas-root :is(
+        .inventory-heading,
+        .stock-heading
+    ) .btn {
+        width: 100%;
+    }
+
+    .asas-root :is(
+        .stock-quantity,
+        .available-quantity
+    ) {
+        color: var(--as-grape);
+        font-size: 23px;
+        font-weight: 750;
+    }
+
+
+    /* COMMERCE */
+
+    .asas-root :is(
+        .commercial-form,
+        .sale-form,
+        .order-form,
+        .payment-form
+    ) label {
+        font-weight: 650;
+        color: var(--as-ink);
+    }
+
+    .asas-root :is(
+        .commercial-form,
+        .sale-form,
+        .order-form,
+        .payment-form
+    ) button[type="submit"] {
+        width: 100%;
+        min-height: 48px;
+    }
+
+    .asas-root :is(
+        .cart-total,
+        .sale-total,
+        .order-total,
+        .payment-total
+    ) {
+        font-size: clamp(20px, 6vw, 27px);
+        font-weight: 750;
+        color: var(--as-grape);
+        overflow-wrap: anywhere;
+    }
+
+    .asas-root .payment-row {
+        flex-wrap: wrap;
+    }
+
+
+    /* PRODUÇÃO */
+
+    .asas-root :is(
+        .production-card,
+        .production-metrics
+    ) > * {
+        min-width: 0;
+    }
+
+    .asas-root :is(
+        .bom-items,
+        .material-movements,
+        .production-consumptions
+    ) {
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+
+    /* FINANCEIRO */
+
+    .asas-root :is(
+        .finance-chart,
+        .chart-container
+    ) {
+        position: relative;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+
+    /* BARRA INFERIOR */
+
+    #asas-dock,
+    #asas-menu {
+        font-family: system-ui, sans-serif;
+        color: var(--as-ink);
+    }
+
+    body.asas-enabled #asas-dock {
+        position: fixed;
+        z-index: 1000;
+        inset: auto 0 0;
+
+        display: flex;
+        align-items: center;
+
+        padding:
+            6px
+            max(5px, env(safe-area-inset-right))
+            calc(6px + var(--as-bottom))
+            max(5px, env(safe-area-inset-left));
+
+        border-top: 1px solid var(--as-line);
+        background: #fffcff;
+
+        box-shadow: 0 -5px 24px #4b175812;
+    }
+
+    body.asas-typing #asas-dock,
+    body.asas-enabled:has(dialog[open]) #asas-dock {
+        display: none;
+    }
+
+    #asas-dock > * {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+
+        min-width: 0;
+        min-height: 55px;
+        flex: 1;
+
+        background: transparent;
+        color: #65526e;
+
+        border: 0;
+        border-radius: 15px;
+        text-decoration: none;
+
+        padding: 3px 0;
+
+        font: 600 12px/1.25 system-ui;
+        cursor: pointer;
+    }
+
+    #asas-dock [aria-current] {
+        background: var(--as-mist);
+        color: var(--as-grape);
+    }
+
+    #asas-dock .asas-sell {
+        background: var(--as-grape);
+        color: white;
+
+        box-shadow: 0 3px 9px #61218126;
+    }
+
+    #asas-dock svg,
+    #asas-menu svg {
+        width: 22px;
+        height: 22px;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        fill: none;
+    }
+
+
+    /* MENU MAIS */
+
+    #asas-menu[open] {
+        position: fixed;
+        margin: auto auto 0;
+        inset: auto 0 0;
+
+        width: min(100%, 520px);
+        max-width: 100%;
+        max-height: 84dvh;
+
+        padding:
+            0 18px
+            calc(20px + var(--as-bottom));
+
+        background: white;
+        border: 0;
+        border-radius: 24px 24px 0 0;
+
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+
+    #asas-menu::backdrop {
+        background: #230c36a6;
+    }
+
+    #asas-menu .asas-cap {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: white;
+
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        padding: 12px 0;
+    }
+
+    #asas-menu .asas-cap button {
+        width: 46px;
+        height: 46px;
+
+        color: var(--as-grape);
+        background: var(--as-mist);
+
+        border: none;
+        border-radius: 50%;
+        font-size: 24px;
+    }
+
+    #asas-menu .asas-links a {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+
+        font-size: 16px;
+        font-weight: 600;
+
+        color: var(--as-grape);
+        text-decoration: none;
+
+        border-bottom: 1px solid var(--as-line);
+        padding: 8px 4px;
+    }
+
+    #asas-menu .asas-links[hidden] {
+        display: none !important;
+    }
+
+    #asas-menu .asas-sidebar {
+        display: flex !important;
+        flex-direction: column;
+        position: static !important;
+
+        inset: auto !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: auto !important;
+
+        transform: none !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0;
+        box-shadow: none;
+
+        background: white;
+    }
+
+    #asas-menu .sidebar-nav {
+        overflow: visible;
+        flex: initial;
+    }
+
+    #asas-menu :is(
+        .sidebar-brand,
+        .workspace,
+        .sidebar-footer
+    ) {
+        display: none;
+    }
+
+    #asas-menu .nav-link:disabled {
+        display: none;
+    }
+
+    #asas-menu .asas-sidebar :is(a, button) {
+        min-height: 44px;
+    }
+
+
+    /* LOGIN */
+
+    body.asas-enabled.asas-guest .asas-root {
+        padding-bottom: 24px !important;
+    }
+
+    body.asas-enabled.asas-guest .login-container {
+        display: grid;
+        place-items: center;
+        min-height: 100dvh;
+        margin: 0;
+    }
+
+    .asas-guest .login-card {
+        background: white;
+        border: 1px solid var(--as-line);
+        border-radius: 24px;
+        padding: 22px;
+        max-width: 460px;
+        margin: auto;
+    }
+
+    .asas-guest :is(
+        input[type="text"],
+        input[type="password"],
+        input[type="email"]
+    ) {
+        width: 100%;
+        min-height: 48px;
+        font-size: 16px;
+        padding: 12px;
+        border-radius: 13px;
+        border: 1px solid #decfe7;
+    }
+
+    .asas-guest button[type="submit"] {
+        width: 100%;
+        min-height: 48px;
+        border-radius: 14px;
+    }
+
+}
+
+
+@media screen and (max-width: 350px) {
+
+    #asas-dock > * {
+        font-size: 11px;
+    }
+
+    .asas-root .asas-cards > tbody > tr {
+        padding: 11px;
+    }
+
+    #asa-ai .choices {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+@media print {
+
+    #asas-dock,
+    #asas-menu,
+    .asas-step {
+        display: none !important;
+    }
+
+}

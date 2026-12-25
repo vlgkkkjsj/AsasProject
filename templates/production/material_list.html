@@ -1,0 +1,108 @@
+
+{% extends "production/base.html" %}
+
+{% block production_content %}
+
+<header class="production-heading">
+    <div>
+        <span class="production-eyebrow">INSUMOS</span>
+        <h1>Matérias-primas</h1>
+        <p>Controle os recursos utilizados na fabricação.</p>
+    </div>
+
+    <a class="btn btn-primary"
+       href="{% url 'production:material_create' %}">
+        <i data-lucide="plus"></i>
+        Novo material
+    </a>
+</header>
+
+<section class="production-card">
+
+    <form method="get" class="production-filters">
+        <input type="search"
+               name="q"
+               class="form-input"
+               value="{{ search }}"
+               placeholder="Buscar material, código ou fornecedor">
+
+        <button class="btn btn-primary" type="submit">
+            Buscar
+        </button>
+    </form>
+
+    <div class="production-table-wrapper">
+        <table class="production-table">
+
+            <thead>
+                <tr>
+                    <th>Material</th>
+                    <th>Quantidade</th>
+                    <th>Custo unitário</th>
+                    <th>Valor em estoque</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for material in page_obj %}
+                <tr>
+                    <td>
+                        <strong>{{ material.name }}</strong>
+                        <small>{{ material.code }}</small>
+                    </td>
+
+                    <td>
+                        {{ material.quantity|floatformat:4 }}
+                        {{ material.get_unit_display }}
+                    </td>
+
+                    <td>R$ {{ material.unit_cost|floatformat:4 }}</td>
+
+                    <td>R$ {{ material.total_value|floatformat:2 }}</td>
+
+                    <td>
+                        {% if not material.is_active %}
+                        <span class="production-badge cancelled">Inativo</span>
+                        {% elif material.is_out_of_stock %}
+                        <span class="production-badge danger">Sem estoque</span>
+                        {% elif material.is_low_stock %}
+                        <span class="production-badge warning">Estoque baixo</span>
+                        {% else %}
+                        <span class="production-badge completed">Disponível</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <a class="production-icon-button"
+                           title="Visualizar"
+                           href="{% url 'production:material_detail' material.pk %}">
+                            <i data-lucide="eye"></i>
+                        </a>
+
+                        <a class="production-icon-button"
+                           title="Editar"
+                           href="{% url 'production:material_update' material.pk %}">
+                            <i data-lucide="pencil"></i>
+                        </a>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="production-empty">
+                        Nenhum material encontrado.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+    {% include "production/components/pagination.html" %}
+
+</section>
+
+{% endblock %}

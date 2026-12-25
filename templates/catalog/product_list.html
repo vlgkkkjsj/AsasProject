@@ -1,0 +1,295 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}
+Catálogo | AsasProject
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'css/catalog.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+
+    <div>
+        <h2>Catálogo de produtos</h2>
+        <p>Gerencie os produtos da Asas de Papel.</p>
+    </div>
+
+    <a href="{% url 'catalog:product_create' %}"
+       class="btn btn-primary">
+
+        <i data-lucide="plus"></i>
+        Novo produto
+
+    </a>
+
+</section>
+
+<section class="catalog-stats">
+
+    <article class="card">
+
+        <div class="stat-label">Total de produtos</div>
+
+        <div class="stat-value">
+            {{ stats.total }}
+        </div>
+
+    </article>
+
+    <article class="card">
+
+        <div class="stat-label">Produtos ativos</div>
+
+        <div class="stat-value">
+            {{ stats.active }}
+        </div>
+
+    </article>
+
+    <article class="card">
+
+        <div class="stat-label">Sob encomenda</div>
+
+        <div class="stat-value">
+            {{ stats.made_to_order }}
+        </div>
+
+    </article>
+
+</section>
+
+<section class="card catalog-filters">
+
+    <form method="get" class="filter-form">
+
+        <input type="search"
+               name="q"
+               class="form-input"
+               placeholder="Buscar nome, SKU ou idol..."
+               aria-label="Buscar produtos"
+               value="{{ search }}">
+
+        <select name="category"
+                class="form-input"
+                aria-label="Categoria">
+
+            <option value="">Todas as categorias</option>
+
+            {% for category in categories %}
+
+                <option value="{{ category.pk }}"
+                    {% if selected_category == category.pk|stringformat:"s" %}
+                        selected
+                    {% endif %}>
+
+                    {{ category.name }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <select name="status"
+                class="form-input"
+                aria-label="Situação">
+
+            <option value="">Todas as situações</option>
+
+            {% for value, label in status_choices %}
+
+                <option value="{{ value }}"
+                    {% if selected_status == value %}
+                        selected
+                    {% endif %}>
+
+                    {{ label }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button class="btn btn-primary" type="submit">
+            <i data-lucide="search"></i>
+            Filtrar
+        </button>
+
+        <a href="{% url 'catalog:product_list' %}"
+           class="btn btn-light">
+            Limpar
+        </a>
+
+    </form>
+
+</section>
+
+<section class="products-grid">
+
+    {% for product in products %}
+
+        <article class="product-card">
+
+            <div class="product-image">
+
+                {% if product.image %}
+
+                    <img src="{{ product.image.url }}"
+                         alt="{{ product.name }}"
+                         loading="lazy">
+
+                {% else %}
+
+                    <i data-lucide="image"></i>
+
+                {% endif %}
+
+                <span class="product-status {{ product.status }}">
+                    {{ product.get_status_display }}
+                </span>
+
+            </div>
+
+            <div class="product-body">
+
+                <span class="product-category">
+                    {{ product.category.name }}
+                </span>
+
+                <h3>{{ product.name }}</h3>
+
+                <p class="product-sku">
+                    {{ product.sku }}
+                </p>
+
+                {% if product.group %}
+
+                    <span class="product-tag">
+                        {{ product.group.name }}
+                    </span>
+
+                {% endif %}
+
+                {% if product.idol %}
+
+                    <span class="product-tag">
+                        {{ product.idol.name }}
+                    </span>
+
+                {% endif %}
+
+                <div class="product-pricing">
+
+                    <div>
+
+                        <small>Preço de venda</small>
+
+                        <strong>
+                            R$ {{ product.sale_price|floatformat:2 }}
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <small>Margem</small>
+
+                        <strong>
+                            {{ product.profit_margin }}%
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="product-actions">
+
+                    <a href="{% url 'catalog:product_detail' product.pk %}"
+                       class="btn btn-light">
+
+                        <i data-lucide="eye"></i>
+                        Detalhes
+
+                    </a>
+
+                    <a href="{% url 'catalog:product_update' product.pk %}"
+                       class="btn btn-primary">
+
+                        <i data-lucide="pencil"></i>
+                        Editar
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    {% empty %}
+
+        <article class="card catalog-empty">
+
+            <div class="empty-state">
+
+                <i data-lucide="package-open"></i>
+
+                <strong>Nenhum produto encontrado</strong>
+
+                <p>
+                    Cadastre um produto ou altere os filtros.
+                </p>
+
+                <a href="{% url 'catalog:product_create' %}"
+                   class="btn btn-primary">
+
+                    Cadastrar produto
+
+                </a>
+
+            </div>
+
+        </article>
+
+    {% endfor %}
+
+</section>
+
+{% if page_obj.has_other_pages %}
+
+    <div class="pagination">
+
+        {% if page_obj.has_previous %}
+
+            <a class="btn btn-light"
+               href="?{{ query_string }}&amp;page={{ page_obj.previous_page_number }}">
+                Anterior
+            </a>
+
+        {% endif %}
+
+        <span>
+            Página {{ page_obj.number }}
+            de {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+
+            <a class="btn btn-light"
+               href="?{{ query_string }}&amp;page={{ page_obj.next_page_number }}">
+                Próxima
+            </a>
+
+        {% endif %}
+
+    </div>
+
+{% endif %}
+
+{% endblock %}
