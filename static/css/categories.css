@@ -692,3 +692,272 @@
     flex-wrap: wrap;
     gap: 12px;
 }
+
+/* ==========================================
+   ASASPROJECT - IDOLS
+   ========================================== */
+
+.idol-container {
+    --idol-primary: #61248C;
+    --idol-text: #241333;
+    --idol-muted: #70577F;
+    --idol-background: #F0D9FA;
+    --idol-border: #CDA0E0;
+
+    width: 100%;
+    min-width: 0;
+}
+
+
+/* ==========================================
+   TABELA DE IDOLS
+   ========================================== */
+
+.idol-container .idol-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.idol-container .idol-table th {
+    white-space: nowrap;
+}
+
+.idol-container .idol-table th:first-child {
+    min-width: 150px;
+}
+
+.idol-container .idol-table td {
+    padding: 14px 12px;
+    vertical-align: middle;
+}
+
+.idol-container .idol-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.idol-container .idol-table tbody tr:hover {
+    background: rgba(220, 165, 244, 0.10);
+}
+
+
+/* ==========================================
+   IDENTIFICACAO DO IDOL
+   ========================================== */
+
+.idol-container .idol-table-name {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.idol-container .idol-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--idol-text);
+    white-space: nowrap;
+}
+
+.idol-container .idol-real-name {
+    font-size: 12px;
+    color: var(--idol-muted);
+}
+
+
+/* ==========================================
+   CONTAINER DA FOTOGRAFIA
+   ========================================== */
+
+.idol-container .idol-photo {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+
+    flex-shrink: 0;
+
+    background: var(--idol-background);
+    border: 1px solid var(--idol-border);
+    border-radius: 9px;
+
+    overflow: hidden;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.idol-container .idol-photo:hover {
+    border-color: var(--idol-primary);
+
+    box-shadow:
+        0 3px 10px rgba(97, 36, 140, 0.15);
+}
+
+
+/* ==========================================
+   IMAGEM DO IDOL
+   ========================================== */
+
+.idol-container .idol-avatar {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+
+    object-fit: cover;
+    object-position: center 25%;
+
+    border: none;
+    border-radius: 0;
+
+    transition: transform 0.25s ease;
+}
+
+.idol-container .idol-photo:hover .idol-avatar {
+    transform: scale(1.12);
+}
+
+
+/* ==========================================
+   PLACEHOLDER SEM IMAGEM
+   ========================================== */
+
+.idol-container .idol-photo-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+
+    background: var(--idol-background);
+    color: #A77BC4;
+}
+
+.idol-container .idol-photo-placeholder svg {
+    width: 23px;
+    height: 23px;
+    stroke-width: 1.8;
+}
+
+.idol-container .idol-photo [hidden] {
+    display: none !important;
+}
+
+
+/* ==========================================
+   GRUPO MUSICAL
+   ========================================== */
+
+.idol-container .idol-group-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 5px 9px;
+
+    background: var(--idol-background);
+    color: var(--idol-primary);
+
+    border-radius: 6px;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.idol-container .idol-muted {
+    color: var(--idol-muted);
+    font-size: 12px;
+}
+
+
+/* ==========================================
+   PRODUTOS ASSOCIADOS
+   ========================================== */
+
+.idol-container .idol-product-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 28px;
+
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--idol-primary);
+}
+
+
+/* ==========================================
+   ACOES
+   ========================================== */
+
+.idol-container .category-table-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+}
+
+.idol-container .category-table-actions form {
+    margin: 0;
+    padding: 0;
+}
+
+.idol-container .category-icon-button {
+    flex-shrink: 0;
+}
+
+
+/* ==========================================
+   RESPONSIVIDADE
+   ========================================== */
+
+@media (max-width: 768px) {
+
+    .idol-container .idol-photo {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+    }
+
+    .idol-container .idol-table-name {
+        gap: 10px;
+    }
+
+    .idol-container .idol-table td {
+        padding: 12px 10px;
+    }
+
+    .idol-container .idol-name {
+        font-size: 12px;
+    }
+
+    .idol-container .category-table-actions {
+        gap: 6px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .idol-container .idol-photo {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+    }
+
+    .idol-container .idol-photo-placeholder svg {
+        width: 20px;
+        height: 20px;
+    }
+
+}

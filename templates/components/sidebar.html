@@ -1,4 +1,6 @@
+
 <aside class="sidebar" id="sidebar" data-asas-menu>
+
     <div class="sidebar-brand">
 
         <div class="brand-icon">🦋</div>
@@ -23,6 +25,8 @@
 
     <nav class="sidebar-nav">
 
+        <!-- PRINCIPAL -->
+
         <div class="nav-section">
 
             <span class="nav-label">PRINCIPAL</span>
@@ -37,43 +41,81 @@
 
         </div>
 
+        <!-- OPERACOES -->
+
         <div class="nav-section">
 
             <span class="nav-label">OPERAÇÕES</span>
 
             {% if request.user.is_superuser or request.user.role == "owner" or request.user.role == "manager" %}
-                    
+
                 <a href="{% url 'catalog:product_list' %}"
-                   class="nav-link {% if active_page == 'catalog' %}active{% endif %}">
-                    
+                   class="nav-link {% if active_page == 'catalog' and request.resolver_match.namespace != 'categories' and request.resolver_match.namespace != 'idols' %}active{% endif %}">
+
                     <i data-lucide="shopping-bag"></i>
                     <span>Produtos</span>
-                    
+
                 </a>
-            
+
             {% endif %}
+
+            <!-- CATEGORIAS -->
+
+            {% if perms.catalog.view_category %}
+
+                <a href="{% url 'categories:list' %}"
+                   class="nav-link {% if request.resolver_match.namespace == 'categories' %}active{% endif %}">
+
+                    <i data-lucide="layers"></i>
+                    <span>Categorias</span>
+
+                </a>
+
+            {% endif %}
+
+            <!-- IDOLS -->
+
+            {% if perms.catalog.view_idol %}
+
+                <a href="{% url 'idols:list' %}"
+                   class="nav-link {% if request.resolver_match.namespace == 'idols' %}active{% endif %}">
+
+                    <i data-lucide="users"></i>
+                    <span>Idols</span>
+
+                </a>
+
+            {% endif %}
+
+            <!-- ESTOQUE -->
 
             {% if request.user.is_superuser or request.user.role == "owner" or request.user.role == "manager" %}
-                        
-            <a
-                href="{% url 'inventory:stock_list' %}"
-                class="nav-link {% if active_page == 'inventory' %}active{% endif %}"
-            >
-                <i data-lucide="boxes"></i>
-                <span>Estoque</span>
-            </a>
-            
+
+                <a href="{% url 'inventory:stock_list' %}"
+                   class="nav-link {% if active_page == 'inventory' %}active{% endif %}">
+
+                    <i data-lucide="boxes"></i>
+                    <span>Estoque</span>
+
+                </a>
+
             {% endif %}
 
+            <!-- PRODUCAO -->
 
             {% if request.user.is_superuser or request.user.role == "owner" or request.user.role == "manager" %}
-            <a href="{% url 'production:dashboard' %}"
-               class="nav-link {% if active_page == 'production' %}active{% endif %}">
-                <i data-lucide="factory"></i>
-                <span>Produção</span>
-            </a>
+
+                <a href="{% url 'production:dashboard' %}"
+                   class="nav-link {% if active_page == 'production' %}active{% endif %}">
+
+                    <i data-lucide="factory"></i>
+                    <span>Produção</span>
+
+                </a>
+
             {% endif %}
 
+            <!-- PDV -->
 
             <a href="{% url 'commerce:sale_list' %}"
                class="nav-link {% if active_page == 'commerce' and 'order' not in request.resolver_match.url_name %}active{% endif %}">
@@ -82,6 +124,8 @@
                 <span>PDV</span>
 
             </a>
+
+            <!-- ENCOMENDAS -->
 
             <a href="{% url 'commerce:order_list' %}"
                class="nav-link {% if active_page == 'commerce' and 'order' in request.resolver_match.url_name %}active{% endif %}">
@@ -92,6 +136,8 @@
             </a>
 
         </div>
+
+        <!-- GESTAO -->
 
         <div class="nav-section">
 
@@ -110,73 +156,84 @@
             {% endif %}
 
             <button class="nav-link" disabled>
+
                 <i data-lucide="users"></i>
                 <span>CRM</span>
+
             </button>
 
             <button class="nav-link" disabled>
+
                 <i data-lucide="chart-no-axes-combined"></i>
                 <span>Relatórios</span>
+
             </button>
 
         </div>
+
+        <!-- INTELIGENCIA -->
 
         <div class="nav-section">
 
             <span class="nav-label">INTELIGÊNCIA</span>
 
             <button class="nav-link" disabled>
+
                 <i data-lucide="radar"></i>
                 <span>Radar de Feiras</span>
+
             </button>
 
             <button class="nav-link" disabled>
+
                 <i data-lucide="instagram"></i>
                 <span>Instagram</span>
+
             </button>
 
             <button class="nav-link" disabled>
+
                 <i data-lucide="megaphone"></i>
                 <span>Marketing</span>
+
             </button>
 
             <button class="nav-link" disabled>
+
                 <i data-lucide="trending-up"></i>
                 <span>Mercado</span>
+
             </button>
 
-        {% if request.user.is_superuser or request.user.role == "owner" or request.user.role == "manager" %}
+            {% if request.user.is_superuser or request.user.role == "owner" or request.user.role == "manager" %}
 
-            <a
-                href="{% url 'intelligence:assistant' %}"
-                class="nav-link ai-link {% if active_page == 'intelligence' %}active{% endif %}"
-            >
+                <a href="{% url 'intelligence:assistant' %}"
+                   class="nav-link ai-link {% if active_page == 'intelligence' %}active{% endif %}">
 
-                <i data-lucide="brain"></i>
+                    <i data-lucide="brain"></i>
+                    <span>Asas AI Manager</span>
 
-                <span>Asas AI Manager</span>
+                </a>
 
-            </a>
-        
-        {% endif %}
+            {% endif %}
 
         </div>
+
+        <!-- SISTEMA -->
 
         <div class="nav-section">
 
             <span class="nav-label">SISTEMA</span>
+
             {% if request.user.is_superuser or request.user.role == "owner" or request.user.role == "manager" %}
 
-            <a
-                href="{% url 'core:guide' %}"
-                class="nav-link {% if active_page == 'guide' %}active{% endif %}"
-            >
+                <a href="{% url 'core:guide' %}"
+                   class="nav-link {% if active_page == 'guide' %}active{% endif %}">
 
-                <i data-lucide="circle-help"></i>
+                    <i data-lucide="circle-help"></i>
+                    <span>Primeiros passos</span>
 
-                <span>Primeiros passos</span>
-
-            </a>
+                </a>
 
             {% endif %}
 
@@ -212,8 +269,10 @@
     </nav>
 
     <div class="sidebar-footer">
+
         <span class="status-dot"></span>
-        Ambiente de desenvolvimento
+        Ambiente de produção
+
     </div>
 
 </aside>
