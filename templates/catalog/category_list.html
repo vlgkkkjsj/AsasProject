@@ -1,0 +1,380 @@
+
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}
+Categorias | AsasProject
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'css/categories.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="category-container">
+
+    <!-- CABECALHO -->
+
+    <div class="category-heading">
+
+        <div>
+
+            <h1>Categorias</h1>
+
+            <p>
+                Organize as categorias dos seus produtos.
+            </p>
+
+        </div>
+
+        <div class="category-heading-actions">
+
+            <a href="{% url 'catalog:product_list' %}"
+               class="btn btn-light">
+
+                <i data-lucide="arrow-left"></i>
+
+                Voltar aos produtos
+
+            </a>
+
+            {% if perms.catalog.add_category %}
+
+                <a href="{% url 'categories:create' %}"
+                   class="btn btn-primary">
+
+                    <i data-lucide="plus"></i>
+
+                    Nova categoria
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- INDICADORES -->
+
+    <div class="category-stats">
+
+        <div class="category-stat">
+
+            <i data-lucide="layers"></i>
+
+            <span>Total de categorias</span>
+
+            <strong>{{ total_categories }}</strong>
+
+        </div>
+
+        <div class="category-stat">
+
+            <i data-lucide="circle-check"></i>
+
+            <span>Categorias ativas</span>
+
+            <strong>{{ active_categories }}</strong>
+
+        </div>
+
+    </div>
+
+    <!-- CONTEUDO -->
+
+    <div class="category-card">
+
+        <!-- PESQUISA -->
+
+        <form method="get"
+              class="category-filters">
+
+            <div class="category-search">
+
+                <i data-lucide="search"></i>
+
+                <input
+                    type="search"
+                    name="search"
+                    value="{{ search }}"
+                    placeholder="Pesquisar categoria..."
+                    aria-label="Pesquisar categoria"
+                >
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary">
+
+                Pesquisar
+
+            </button>
+
+            {% if search %}
+
+                <a href="{% url 'categories:list' %}"
+                   class="btn btn-light">
+
+                    Limpar
+
+                </a>
+
+            {% endif %}
+
+        </form>
+
+        {% if categories %}
+
+            <div class="category-table-wrapper">
+
+                <table class="category-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Categoria</th>
+
+                            <th>Descrição</th>
+
+                            <th>Produtos</th>
+
+                            <th>Status</th>
+
+                            <th>Ações</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for category in categories %}
+
+                            <tr>
+
+                                <!-- NOME -->
+
+                                <td>
+
+                                    <div class="category-table-name">
+
+                                        <span class="category-folder">
+
+                                            <i data-lucide="folder"></i>
+
+                                        </span>
+
+                                        <strong>
+
+                                            {{ category.name }}
+
+                                        </strong>
+
+                                    </div>
+
+                                </td>
+
+                                <!-- DESCRICAO -->
+
+                                <td class="category-description">
+
+                                    {{ category.description|default:"Sem descrição"|truncatechars:100 }}
+
+                                </td>
+
+                                <!-- PRODUTOS -->
+
+                                <td>
+
+                                    {{ category.total_products }}
+
+                                </td>
+
+                                <!-- STATUS -->
+
+                                <td>
+
+                                    {% if category.is_active %}
+
+                                        <span class="category-badge active">
+
+                                            Ativa
+
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="category-badge inactive">
+
+                                            Inativa
+
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <!-- ACOES -->
+
+                                <td>
+
+                                    <div class="category-table-actions">
+
+                                        {% if perms.catalog.change_category %}
+
+                                            <!-- EDITAR -->
+
+                                            <a href="{% url 'categories:update' category.pk %}"
+                                               class="category-icon-button"
+                                               title="Editar categoria"
+                                               aria-label="Editar categoria">
+
+                                                <i data-lucide="pencil"></i>
+
+                                            </a>
+
+                                            <!-- ALTERAR STATUS -->
+
+                                            <form method="post"
+                                                  action="{% url 'categories:toggle' category.pk %}">
+
+                                                {% csrf_token %}
+
+                                                <button
+                                                    type="submit"
+                                                    class="category-icon-button"
+                                                    title="{% if category.is_active %}Desativar categoria{% else %}Ativar categoria{% endif %}"
+                                                    aria-label="{% if category.is_active %}Desativar categoria{% else %}Ativar categoria{% endif %}">
+
+                                                    {% if category.is_active %}
+
+                                                        <i data-lucide="eye-off"></i>
+
+                                                    {% else %}
+
+                                                        <i data-lucide="eye"></i>
+
+                                                    {% endif %}
+
+                                                </button>
+
+                                            </form>
+
+                                        {% endif %}
+
+                                        {% if perms.catalog.delete_category %}
+
+                                            <!-- EXCLUIR -->
+
+                                            <form method="post"
+                                                  action="{% url 'categories:delete' category.pk %}"
+                                                  onsubmit="return confirm('Deseja realmente excluir esta categoria?');">
+
+                                                {% csrf_token %}
+
+                                                <button
+                                                    type="submit"
+                                                    class="category-icon-button danger"
+                                                    title="Excluir categoria"
+                                                    aria-label="Excluir categoria">
+
+                                                    <i data-lucide="trash-2"></i>
+
+                                                </button>
+
+                                            </form>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <!-- ESTADO VAZIO -->
+
+            <div class="category-empty">
+
+                <i data-lucide="folder-open"></i>
+
+                {% if search %}
+
+                    <h3>
+
+                        Nenhuma categoria encontrada
+
+                    </h3>
+
+                    <p>
+
+                        Tente pesquisar utilizando outro nome.
+
+                    </p>
+
+                    <a href="{% url 'categories:list' %}"
+                       class="btn btn-light">
+
+                        Limpar pesquisa
+
+                    </a>
+
+                {% else %}
+
+                    <h3>
+
+                        Nenhuma categoria cadastrada
+
+                    </h3>
+
+                    <p>
+
+                        Crie sua primeira categoria para
+                        começar a organizar seus produtos.
+
+                    </p>
+
+                    {% if perms.catalog.add_category %}
+
+                        <a href="{% url 'categories:create' %}"
+                           class="btn btn-primary">
+
+                            <i data-lucide="plus"></i>
+
+                            Criar primeira categoria
+
+                        </a>
+
+                    {% endif %}
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<script>
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+</script>
+
+{% endblock %}

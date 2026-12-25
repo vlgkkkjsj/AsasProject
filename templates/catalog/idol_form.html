@@ -1,0 +1,142 @@
+
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}
+{{ title }} | AsasProject
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'css/catalog.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+
+    <div>
+
+        <h2>{{ title }}</h2>
+
+        <p>
+            Preencha as informações do artista.
+        </p>
+
+    </div>
+
+    <a href="{{ return_url }}"
+       class="btn btn-light">
+
+        <i data-lucide="arrow-left"></i>
+        Voltar
+
+    </a>
+
+</section>
+
+<form method="post"
+      enctype="multipart/form-data"
+      class="card product-form">
+
+    {% csrf_token %}
+
+    <input type="hidden"
+           name="origin"
+           value="{{ origin }}">
+
+    {% if form.non_field_errors %}
+
+        <div class="form-error">
+            {{ form.non_field_errors }}
+        </div>
+
+    {% endif %}
+
+    <div class="form-grid">
+
+        {% for field in form %}
+
+            <div class="form-group
+                {% if field.name == 'image' or field.name == 'is_active' %}
+                    full-width
+                {% endif %}">
+
+                <label for="{{ field.id_for_label }}">
+
+                    {{ field.label }}
+
+                    {% if field.field.required %}
+
+                        <span class="required">*</span>
+
+                    {% endif %}
+
+                </label>
+
+                {{ field }}
+
+                {% if field.name == 'group' %}
+
+                    <small class="form-help">
+                        Grupo musical ao qual o idol pertence.
+                    </small>
+
+                {% elif field.name == 'real_name' %}
+
+                    <small class="form-help">
+                        Nome completo do artista, se conhecido.
+                    </small>
+
+                {% elif field.name == 'image' %}
+
+                    <small class="form-help">
+                        Fotografia utilizada na identificação
+                        do artista.
+                    </small>
+
+                {% elif field.name == 'is_active' %}
+
+                    <small class="form-help">
+                        Define se o idol está disponível
+                        para utilização.
+                    </small>
+
+                {% endif %}
+
+                {% for error in field.errors %}
+
+                    <span class="field-error">
+                        {{ error }}
+                    </span>
+
+                {% endfor %}
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="form-actions">
+
+        <a href="{{ return_url }}"
+           class="btn btn-light">
+
+            Cancelar
+
+        </a>
+
+        <button type="submit"
+                class="btn btn-primary">
+
+            <i data-lucide="save"></i>
+            Salvar idol
+
+        </button>
+
+    </div>
+
+</form>
+
+{% endblock %}

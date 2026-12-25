@@ -1,0 +1,338 @@
+
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}
+Idols | AsasProject
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'css/categories.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="category-container">
+
+    <div class="category-heading">
+
+        <div>
+
+            <h1>Idols</h1>
+
+            <p>
+                Gerencie os artistas associados aos produtos.
+            </p>
+
+        </div>
+
+        <div class="category-heading-actions">
+
+            <a href="{% url 'catalog:product_list' %}"
+               class="btn btn-light">
+
+                <i data-lucide="arrow-left"></i>
+                Voltar aos produtos
+
+            </a>
+
+            {% if perms.catalog.add_idol %}
+
+                <a href="{% url 'idols:create' %}"
+                   class="btn btn-primary">
+
+                    <i data-lucide="plus"></i>
+                    Novo idol
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="category-stats">
+
+        <div class="category-stat">
+
+            <i data-lucide="users"></i>
+
+            <span>Total de idols</span>
+
+            <strong>{{ total_idols }}</strong>
+
+        </div>
+
+        <div class="category-stat">
+
+            <i data-lucide="circle-check"></i>
+
+            <span>Idols ativos</span>
+
+            <strong>{{ active_idols }}</strong>
+
+        </div>
+
+    </div>
+
+    <div class="category-card">
+
+        <form method="get"
+              class="category-filters">
+
+            <div class="category-search">
+
+                <i data-lucide="search"></i>
+
+                <input
+                    type="search"
+                    name="search"
+                    value="{{ search }}"
+                    placeholder="Pesquisar idol ou grupo..."
+                    aria-label="Pesquisar idol ou grupo"
+                >
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary">
+
+                Pesquisar
+
+            </button>
+
+            {% if search %}
+
+                <a href="{% url 'idols:list' %}"
+                   class="btn btn-light">
+
+                    Limpar
+
+                </a>
+
+            {% endif %}
+
+        </form>
+
+        {% if idols %}
+
+            <div class="category-table-wrapper">
+
+                <table class="category-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Idol</th>
+                            <th>Nome real</th>
+                            <th>Grupo musical</th>
+                            <th>Produtos</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for idol in idols %}
+
+                            <tr>
+
+                                <td>
+
+                                    <div class="category-table-name">
+
+                                        {% if idol.image %}
+
+                                            <img
+                                                src="{{ idol.image.url }}"
+                                                alt="{{ idol.name }}"
+                                                class="idol-avatar"
+                                            >
+
+                                        {% else %}
+
+                                            <span class="category-folder">
+
+                                                <i data-lucide="user-round"></i>
+
+                                            </span>
+
+                                        {% endif %}
+
+                                        <strong>{{ idol.name }}</strong>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    {{ idol.real_name|default:"—" }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ idol.group.name|default:"Sem grupo" }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ idol.total_products }}
+
+                                </td>
+
+                                <td>
+
+                                    {% if idol.is_active %}
+
+                                        <span class="category-badge active">
+                                            Ativo
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="category-badge inactive">
+                                            Inativo
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    <div class="category-table-actions">
+
+                                        {% if perms.catalog.change_idol %}
+
+                                            <a href="{% url 'idols:update' idol.pk %}"
+                                               class="category-icon-button"
+                                               title="Editar idol"
+                                               aria-label="Editar idol">
+
+                                                <i data-lucide="pencil"></i>
+
+                                            </a>
+
+                                            <form method="post"
+                                                  action="{% url 'idols:toggle' idol.pk %}">
+
+                                                {% csrf_token %}
+
+                                                <button type="submit"
+                                                        class="category-icon-button"
+                                                        title="Alterar status"
+                                                        aria-label="Alterar status">
+
+                                                    {% if idol.is_active %}
+
+                                                        <i data-lucide="eye-off"></i>
+
+                                                    {% else %}
+
+                                                        <i data-lucide="eye"></i>
+
+                                                    {% endif %}
+
+                                                </button>
+
+                                            </form>
+
+                                        {% endif %}
+
+                                        {% if perms.catalog.delete_idol %}
+
+                                            <form method="post"
+                                                  action="{% url 'idols:delete' idol.pk %}"
+                                                  onsubmit="return confirm('Deseja excluir este idol?');">
+
+                                                {% csrf_token %}
+
+                                                <button type="submit"
+                                                        class="category-icon-button danger"
+                                                        title="Excluir idol"
+                                                        aria-label="Excluir idol">
+
+                                                    <i data-lucide="trash-2"></i>
+
+                                                </button>
+
+                                            </form>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="category-empty">
+
+                <i data-lucide="users"></i>
+
+                {% if search %}
+
+                    <h3>Nenhum idol encontrado</h3>
+
+                    <p>
+                        Tente pesquisar utilizando outro nome.
+                    </p>
+
+                    <a href="{% url 'idols:list' %}"
+                       class="btn btn-light">
+
+                        Limpar pesquisa
+
+                    </a>
+
+                {% else %}
+
+                    <h3>Nenhum idol cadastrado</h3>
+
+                    <p>
+                        Cadastre artistas para associá-los
+                        aos produtos do catálogo.
+                    </p>
+
+                    {% if perms.catalog.add_idol %}
+
+                        <a href="{% url 'idols:create' %}"
+                           class="btn btn-primary">
+
+                            <i data-lucide="plus"></i>
+                            Cadastrar primeiro idol
+
+                        </a>
+
+                    {% endif %}
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

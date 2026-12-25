@@ -39,6 +39,14 @@ urlpatterns = [
         "ia/",
         include("intelligence.urls")
     ),
+    path(
+        "catalog/categories/",
+        include("catalog.category_urls"),
+    ),
+    path(
+    "catalog/idols/",
+    include("catalog.idol_urls"),
+    ),
     
     ]
 

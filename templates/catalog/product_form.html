@@ -1,3 +1,4 @@
+
 {% extends "layouts/base.html" %}
 {% load static %}
 
@@ -28,6 +29,7 @@
        class="btn btn-light">
 
         <i data-lucide="arrow-left"></i>
+
         Voltar
 
     </a>
@@ -59,30 +61,96 @@
                     full-width
                 {% endif %}">
 
-                <label for="{{ field.id_for_label }}">
+                <!-- CABECALHO DO CAMPO -->
 
-                    {{ field.label }}
+                <div class="catalog-field-heading">
 
-                    {% if field.field.required %}
-                        <span class="required">*</span>
+                    <label for="{{ field.id_for_label }}">
+
+                        {{ field.label }}
+
+                        {% if field.field.required %}
+
+                            <span class="required">*</span>
+
+                        {% endif %}
+
+                    </label>
+
+                    <!-- CADASTRO DE CATEGORIAS -->
+
+                    {% if field.name == 'category' and perms.catalog.add_category %}
+
+                        <a href="{% url 'categories:create' %}?origin=product"
+                           class="catalog-inline-create">
+
+                            <i data-lucide="plus"></i>
+
+                            Nova categoria
+
+                        </a>
+
+                    <!-- CADASTRO DE IDOLS -->
+
+                    {% elif field.name == 'idol' and perms.catalog.add_idol %}
+
+                        <a href="{% url 'idols:create' %}?origin=product"
+                           class="catalog-inline-create">
+
+                            <i data-lucide="plus"></i>
+
+                            Novo idol
+
+                        </a>
+
                     {% endif %}
 
-                </label>
+                </div>
+
+                <!-- CAMPO DO FORMULARIO -->
 
                 {{ field }}
 
-                {% if field.help_text %}
+                <!-- TEXTOS AUXILIARES -->
+
+                {% if field.name == 'category' and perms.catalog.add_category %}
 
                     <small class="form-help">
-                        {{ field.help_text }}
+
+                        Crie uma categoria caso ela ainda não exista.
+
+                    </small>
+
+                {% elif field.name == 'idol' and perms.catalog.add_idol %}
+
+                    <small class="form-help">
+
+                        Cadastre um idol caso ele ainda não esteja disponível.
+
                     </small>
 
                 {% endif %}
 
+                <!-- HELP TEXT DO DJANGO -->
+
+                {% if field.help_text %}
+
+                    <small class="form-help">
+
+                        {{ field.help_text }}
+
+                    </small>
+
+                {% endif %}
+
+                <!-- ERROS DE VALIDACAO -->
+
                 {% for error in field.errors %}
 
                     <span class="field-error">
+
                         {{ error }}
+
                     </span>
 
                 {% endfor %}
@@ -92,6 +160,8 @@
         {% endfor %}
 
     </div>
+
+    <!-- ACOES DO FORMULARIO -->
 
     <div class="form-actions">
 
@@ -106,6 +176,7 @@
                 class="btn btn-primary">
 
             <i data-lucide="save"></i>
+
             Salvar produto
 
         </button>

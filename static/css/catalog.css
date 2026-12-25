@@ -405,3 +405,173 @@
     }
 
 }
+/* ==========================================
+   CADASTRO AUXILIAR DO CATALOGO
+   ========================================== */
+
+.catalog-field-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+}
+
+.catalog-field-heading label {
+    margin: 0;
+}
+
+.catalog-inline-create {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 9px;
+    background: #F0D9FA;
+    color: #61248C;
+    border: 1px solid #CDA0E0;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .2s;
+}
+
+.catalog-inline-create:hover {
+    background: #DCA5F4;
+    color: #4D1C70;
+}
+
+.catalog-inline-create svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2;
+}
+.catalog-field-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 9px;
+}
+
+.catalog-field-heading label {
+    margin: 0;
+}
+
+.catalog-inline-create {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 12px;
+    min-height: 32px;
+    background: #F0D9FA;
+    color: #61248C;
+    border: 1px solid #CDA0E0;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: background .2s;
+}
+
+.catalog-inline-create:hover {
+    background: #DCA5F4;
+    color: #4D1C70;
+}
+
+.catalog-inline-create svg {
+    width: 15px;
+    height: 15px;
+    stroke-width: 1.8;
+}
+.catalog-field-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 9px;
+}
+
+.catalog-field-heading label {
+    margin: 0;
+}
+
+.catalog-inline-create {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 12px;
+    min-height: 32px;
+    background: #F0D9FA;
+    color: #61248C;
+    border: 1px solid #CDA0E0;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: background .2s;
+}
+
+.catalog-inline-create:hover {
+    background: #DCA5F4;
+    color: #4D1C70;
+}
+
+.catalog-inline-create svg {
+    width: 15px;
+    height: 15px;
+    stroke-width: 1.8;
+}
+/* ==========================================
+   CHECKBOX DOS FORMULARIOS AUXILIARES
+   ========================================== */
+
+.catalog-checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    background: #F0D9FA;
+    border: 1px solid #CDA0E0;
+    border-radius: 10px;
+}
+
+.catalog-checkbox-row input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    margin: 0;
+    accent-color: #61248C;
+    cursor: pointer;
+}
+
+.catalog-checkbox-row > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.catalog-checkbox-row label {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #241333;
+    cursor: pointer;
+}
+
+.catalog-checkbox-row .form-help {
+    margin: 0;
+    color: #70577F;
+    font-size: 11px;
+    line-height: 1.6;
+}
