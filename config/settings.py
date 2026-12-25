@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 
+import dj_database_url
 from dotenv import load_dotenv
 
 
@@ -19,10 +20,34 @@ ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
         "ALLOWED_HOSTS",
-        "localhost,127.0.0.1",
+        "localhost,127.0.0.1,.onrender.com",
     ).split(",")
     if host.strip()
 ]
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "CSRF_TRUSTED_ORIGINS",
+        "https://*.onrender.com",
+    ).split(",")
+    if origin.strip()
+]
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = (
+        "HTTP_X_FORWARDED_PROTO",
+        "https",
+    )
+
+    SECURE_SSL_REDIRECT = True
+
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+
+    X_FRAME_OPTIONS = "DENY"
 
 
 # APPLICATIONS
@@ -62,7 +87,6 @@ INSTALLED_APPS = (
     DJANGO_APPS
     + THIRD_PARTY_APPS
     + LOCAL_APPS
-    
 )
 
 
@@ -107,7 +131,17 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 # DATABASE
 
-if os.getenv("DB_ENGINE") == "postgresql":
+if os.getenv("DATABASE_URL"):
+
+    DATABASES = {
+        "default": dj_database_url.config(
+            conn_max_age=600,
+            conn_health_checks=True,
+            ssl_require=True,
+        )
+    }
+
+elif os.getenv("DB_ENGINE") == "postgresql":
 
     DATABASES = {
         "default": {
@@ -118,7 +152,10 @@ if os.getenv("DB_ENGINE") == "postgresql":
             "HOST": os.environ["DB_HOST"],
             "PORT": os.getenv("DB_PORT", "5432"),
             "OPTIONS": {
-                "sslmode": os.getenv("DB_SSLMODE", "require"),
+                "sslmode": os.getenv(
+                    "DB_SSLMODE",
+                    "require",
+                ),
             },
         }
     }
@@ -159,9 +196,15 @@ LOGOUT_REDIRECT_URL = "/accounts/login/"
 
 # INTERNATIONALIZATION
 
-LANGUAGE_CODE = os.getenv("LANGUAGE_CODE", "pt-br")
+LANGUAGE_CODE = os.getenv(
+    "LANGUAGE_CODE",
+    "pt-br",
+)
 
-TIME_ZONE = os.getenv("TIME_ZONE", "America/Sao_Paulo")
+TIME_ZONE = os.getenv(
+    "TIME_ZONE",
+    "America/Sao_Paulo",
+)
 
 USE_I18N = True
 USE_TZ = True
@@ -176,6 +219,19 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
+
+STORAGES = {
+    "default": {
+        "BACKEND": (
+            "django.core.files.storage.FileSystemStorage"
+        ),
+    },
+    "staticfiles": {
+        "BACKEND": (
+            "whitenoise.storage.CompressedStaticFilesStorage"
+        ),
+    },
+}
 
 
 # MEDIA FILES
